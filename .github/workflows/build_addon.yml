@@ -22,6 +22,8 @@ jobs:
     if: github.repository != 'nvaccess/addonTemplate'
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout repo
@@ -36,8 +38,18 @@ jobs:
         sudo apt-get install -y gettext
         uv sync
 
-    - name: Code checks
-      run: export PREK_SKIP=no-commit-to-branch,pyright; uv run prek run --all-files
+    - name: Auto-format & Code checks
+      run: |
+        export PREK_SKIP=no-commit-to-branch,pyright
+        uv run prek run --all-files || true
+        if [[ "${{ github.ref_type }}" != "tag" && -n "$(git status --porcelain)" ]]; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -A
+          git commit -m "style: auto-format code with ruff"
+          git push
+        fi
+        uv run prek run --all-files
 
     # The tests need no NVDA: they use stubs of its modules (see tests/conftest.py).
     - name: Tests
