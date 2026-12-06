@@ -835,7 +835,7 @@ def _export_notes(summary: bool, volume: bool, detailed: bool) -> list[str]:
 	else:
 		notes.append(
 			_(
-				"The Note column holds what the user wrote about the cycle, for example the conditions of use."
+				"The Note column holds what the user wrote about the cycle, for example the conditions of use.",
 			),
 		)
 	if volume:
