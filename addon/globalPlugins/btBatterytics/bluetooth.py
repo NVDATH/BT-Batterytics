@@ -688,7 +688,8 @@ def _enumerate_bluetooth_nodes():
 
 
 def collect_bluetooth_battery(
-	volume_max_age: float = 0.0, nodes_max_age: float = 0.0
+	volume_max_age: float = 0.0,
+	nodes_max_age: float = 0.0,
 ) -> list[BluetoothDevice]:
 	"""Collect battery info for all Bluetooth devices.
 

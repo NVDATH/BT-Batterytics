@@ -133,7 +133,12 @@ class ReadingsLog:
 		return total
 
 	def record(
-		self, results, now: float, events: dict | None = None, skip=(), names: dict | None = None
+		self,
+		results,
+		now: float,
+		events: dict | None = None,
+		skip=(),
+		names: dict | None = None,
 	) -> dict:
 		"""Write the readings of one scan that are new information. Nothing is written if the setting is off.
 

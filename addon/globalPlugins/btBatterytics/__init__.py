@@ -454,7 +454,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# The list of the devices of Windows is made again every few minutes by the checks: the report only
 			# reads the battery levels and the connection status again, which is quick.
 			results = collect_bluetooth_battery(
-				volume_max_age=volume_age, nodes_max_age=_monitor_interval_ms() / 1000
+				volume_max_age=volume_age,
+				nodes_max_age=_monitor_interval_ms() / 1000,
 			)
 		except Exception:
 			log.exception("BT-Batterytics: battery detection failed")

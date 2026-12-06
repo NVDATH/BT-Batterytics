@@ -102,7 +102,7 @@ def _read(devices):
 			if not _fast_failure_logged:
 				_fast_failure_logged = True
 				log.info(
-					f"BT-Batterytics: the fast way to read the volumes failed, using the list of pycaw: {error!r}"
+					f"BT-Batterytics: the fast way to read the volumes failed, using the list of pycaw: {error!r}",
 				)
 		return _read_endpoints(devices, AudioUtilities, AudioDeviceState)
 	finally:
@@ -184,7 +184,8 @@ def _read_fast(devices, AudioUtilities):
 				if default_id is None:
 					try:
 						default = enumerator.GetDefaultAudioEndpoint(
-							EDataFlow.eRender.value, ERole.eMultimedia.value
+							EDataFlow.eRender.value,
+							ERole.eMultimedia.value,
 						)
 						default_id = default.GetId()
 					except Exception:
