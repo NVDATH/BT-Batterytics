@@ -101,7 +101,9 @@ def _read(devices):
 			global _fast_failure_logged
 			if not _fast_failure_logged:
 				_fast_failure_logged = True
-				log.info(f"BT-Batterytics: the fast way to read the volumes failed, using the list of pycaw: {error!r}")
+				log.info(
+					f"BT-Batterytics: the fast way to read the volumes failed, using the list of pycaw: {error!r}",
+				)
 		return _read_endpoints(devices, AudioUtilities, AudioDeviceState)
 	finally:
 		# The COM objects are freed when the functions that used them return. This only catches the few that are in
@@ -154,7 +156,9 @@ def _read_fast(devices, AudioUtilities):
 	enumerator = AudioUtilities.GetDeviceEnumerator()
 	collection = enumerator.EnumAudioEndpoints(EDataFlow.eRender.value, DEVICE_STATE.ACTIVE.value)
 	count = collection.GetCount() if collection is not None else 0
-	endpoints = [endpoint for endpoint in (collection.Item(index) for index in range(count)) if endpoint is not None]
+	endpoints = [
+		endpoint for endpoint in (collection.Item(index) for index in range(count)) if endpoint is not None
+	]
 	names = []
 	now = time.monotonic()
 	for endpoint in endpoints:
@@ -179,7 +183,10 @@ def _read_fast(devices, AudioUtilities):
 				# With two outputs (for example music and calls), the one Windows plays on is preferred.
 				if default_id is None:
 					try:
-						default = enumerator.GetDefaultAudioEndpoint(EDataFlow.eRender.value, ERole.eMultimedia.value)
+						default = enumerator.GetDefaultAudioEndpoint(
+							EDataFlow.eRender.value,
+							ERole.eMultimedia.value,
+						)
 						default_id = default.GetId()
 					except Exception:
 						default_id = ""

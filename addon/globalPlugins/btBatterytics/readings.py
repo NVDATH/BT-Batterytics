@@ -24,7 +24,14 @@ _HEARTBEAT_SECONDS = 30 * 60
 _PRUNE_EVERY_SECONDS = 24 * 3600
 # Characters that a file name cannot have on Windows, and the names that Windows keeps for itself.
 _INVALID_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
-_RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+_RESERVED_NAMES = {
+	"CON",
+	"PRN",
+	"AUX",
+	"NUL",
+	*(f"COM{i}" for i in range(1, 10)),
+	*(f"LPT{i}" for i in range(1, 10)),
+}
 
 
 def data_dir() -> str:
@@ -125,7 +132,14 @@ class ReadingsLog:
 			pass
 		return total
 
-	def record(self, results, now: float, events: dict | None = None, skip=(), names: dict | None = None) -> dict:
+	def record(
+		self,
+		results,
+		now: float,
+		events: dict | None = None,
+		skip=(),
+		names: dict | None = None,
+	) -> dict:
 		"""Write the readings of one scan that are new information. Nothing is written if the setting is off.
 
 		events: {device key: event name}. skip: the keys of devices that are not recorded. names: {device key:
@@ -187,7 +201,9 @@ class ReadingsLog:
 		number = 2
 		while True:
 			ours = current is not None and candidate.lower() == current.lower()
-			if candidate.lower() not in taken and (ours or not os.path.exists(os.path.join(folder, candidate))):
+			if candidate.lower() not in taken and (
+				ours or not os.path.exists(os.path.join(folder, candidate))
+			):
 				break
 			candidate = f"{stem} ({number}).jsonl"
 			number += 1

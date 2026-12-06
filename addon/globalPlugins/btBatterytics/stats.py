@@ -798,7 +798,9 @@ def _export_notes(summary: bool, volume: bool, detailed: bool) -> list[str]:
 	# Translators: notes at the end of an export of the statistics. They explain how the values were measured,
 	# for the people and the AI tools that analyse the export. {gap}, {minimum}, {points}, {drop} and {drop_now} are numbers.
 	notes = [
-		_("Battery levels are the ones Windows reports for the device. Some devices report them in steps of 10% or more."),
+		_(
+			"Battery levels are the ones Windows reports for the device. Some devices report them in steps of 10% or more.",
+		),
 		_(
 			"Times are connected times, unless the Time counted column says elapsed time. Gaps of more than {gap} "
 			"minutes between two checks (for example while the computer sleeps) are not counted, and cycles "
@@ -831,7 +833,11 @@ def _export_notes(summary: bool, volume: bool, detailed: bool) -> list[str]:
 			),
 		)
 	else:
-		notes.append(_("The Note column holds what the user wrote about the cycle, for example the conditions of use."))
+		notes.append(
+			_(
+				"The Note column holds what the user wrote about the cycle, for example the conditions of use.",
+			),
+		)
 	if volume:
 		notes += [
 			_(
