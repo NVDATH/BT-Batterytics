@@ -4,6 +4,8 @@ from __future__ import annotations
 
 
 import os
+import threading
+import time
 import addonHandler
 import logHandler
 import ui
@@ -12,6 +14,7 @@ import gui
 import config
 
 from . import shared
+from .readings import ReadingsLog, data_dir
 from .sounds import _sounds_dir
 from .statswindow import _show_usage_statistics
 from .usage import UsageTracker
@@ -36,6 +39,7 @@ confspec = {
 	"statsSummaryColumns": "string(default='')",
 	"statsCycleColumns": "string(default='')",
 	"statsExportDetailed": "boolean(default=True)",
+	"statsExportNotes": "boolean(default=True)",
 	"historyMaxCycles": "integer(default=500, min=5, max=5000)",
 	"historyMaxDays": "integer(default=0, min=0, max=3650)",
 	"enableLowBatteryAlert": "boolean(default=True)",
@@ -44,11 +48,16 @@ confspec = {
 	"alertBeep": "boolean(default=False)",
 	"alertCustomSound": "boolean(default=False)",
 	"dropAlertStep": "integer(default=10, min=1, max=50)",
+	"monitorMinutes": "integer(default=5, min=1, max=10)",
 	"connectionCheckSeconds": "integer(default=15, min=5, max=300)",
 	"reportCaseLeft": "boolean(default=False)",
 	"statsCaseColumnsShown": "boolean(default=False)",
 	"statsListsOrder": "string(default='summary,cycles')",
 	"statsBasisColumnShown": "boolean(default=False)",
+	"statsNoteColumnShown": "boolean(default=False)",
+	"recordReadings": "boolean(default=False)",
+	"readingsMaxDays": "integer(default=90, min=0, max=3650)",
+	"reportVolume": "boolean(default=False)",
 }
 config.conf.spec["btBatterytics"] = confspec
 
@@ -129,6 +138,12 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			config.conf["btBatterytics"]["reportUnknown"],
 		)
 
+		# Translators: label of a check box in the settings: says the volume of the audio output of each device
+		self.reportVolumeCheckbox = sHelper.addItem(
+			wx.CheckBox(self, label=_("Show the &audio volume of devices")),
+		)
+		self.reportVolumeCheckbox.SetValue(config.conf["btBatterytics"]["reportVolume"])
+
 		# --- Display group ---
 		self.showConnectionTypeCheckbox = sHelper.addItem(
 			wx.CheckBox(self, label=_("Show connection &type (Classic / LE)")),
@@ -180,6 +195,39 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		sHelper.addItem(maxDaysLabel)
 		sHelper.addItem(self.historyMaxDaysSpinner)
 
+		# --- Detailed readings group ---
+		# Translators: label of a check box in the settings: the battery level of each device is written to a file of its own
+		self.recordReadingsCheckbox = sHelper.addItem(
+			wx.CheckBox(self, label=_("Record detailed battery r&eadings (a file for each device)")),
+		)
+		self.recordReadingsCheckbox.SetValue(config.conf["btBatterytics"]["recordReadings"])
+
+		readingsDaysLabel = wx.StaticText(
+			self,
+			# Translators: label of a field in the settings: how long the detailed readings are kept
+			label=_("Delete detailed readings &older than this many days (0 keeps them all):"),
+		)
+		self.readingsMaxDaysSpinner = wx.SpinCtrl(self, min=0, max=3650)
+		self.readingsMaxDaysSpinner.SetValue(config.conf["btBatterytics"]["readingsMaxDays"])
+		sHelper.addItem(readingsDaysLabel)
+		sHelper.addItem(self.readingsMaxDaysSpinner)
+
+		size = ReadingsLog.total_size()
+		if size < 1024 * 1024:
+			# Translators: a size in kilobytes, for example '12 KB'
+			sizeText = _("{size} KB").format(size=round(size / 1024))
+		else:
+			# Translators: a size in megabytes, for example '1.5 MB'
+			sizeText = _("{size} MB").format(size=f"{size / 1024 / 1024:.1f}")
+		sHelper.addItem(
+			# Translators: line in the settings. {size} is the size of the files of the detailed readings, e.g. '12 KB'
+			wx.StaticText(self, label=_("Space used by the detailed readings: {size}").format(size=sizeText)),
+		)
+
+		# Translators: label of a button in the settings that opens the folder with the data of the add-on
+		self.openDataFolderButton = sHelper.addItem(wx.Button(self, label=_("Open the data &folder...")))
+		self.openDataFolderButton.Bind(wx.EVT_BUTTON, self.onOpenDataFolder)
+
 		# --- Low battery alert group ---
 		self.enableLowBatteryAlertCheckbox = sHelper.addItem(
 			wx.CheckBox(self, label=_("Enable &low battery alert (default for all devices)")),
@@ -230,6 +278,16 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		sHelper.addItem(dropStepLabel)
 		sHelper.addItem(self.dropAlertStepSpinner)
 
+		minutesLabel = wx.StaticText(
+			self,
+			# Translators: label of a field in the settings: how often the battery levels are checked in the background
+			label=_("Check battery levels in the background every this many mi&nutes:"),
+		)
+		self.monitorMinutesSpinner = wx.SpinCtrl(self, min=1, max=10)
+		self.monitorMinutesSpinner.SetValue(config.conf["btBatterytics"]["monitorMinutes"])
+		sHelper.addItem(minutesLabel)
+		sHelper.addItem(self.monitorMinutesSpinner)
+
 		checkSecondsLabel = wx.StaticText(
 			self,
 			label=_(
@@ -261,10 +319,22 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			# Translators: spoken when the folder with the sound files of the alerts could not be opened
 			ui.message(_("Failed to open the sounds folder."))
 
+	def onOpenDataFolder(self, evt):
+		"""Open the data folder (the records and the detailed readings) in the file explorer."""
+		folder = data_dir()
+		try:
+			os.makedirs(folder, exist_ok=True)
+			os.startfile(folder)
+		except OSError:
+			log.exception("BT-Batterytics: could not open the data folder")
+			# Translators: spoken when the data folder of the add-on could not be opened
+			ui.message(_("Failed to open the data folder."))
+
 	def onSave(self):
 		config.conf["btBatterytics"]["reportConnected"] = self.reportConnectedCheckbox.GetValue()
 		config.conf["btBatterytics"]["reportDisconnected"] = self.reportDisconnectedCheckbox.GetValue()
 		config.conf["btBatterytics"]["reportUnknown"] = self.reportUnknownCheckbox.GetValue()
+		config.conf["btBatterytics"]["reportVolume"] = self.reportVolumeCheckbox.GetValue()
 		config.conf["btBatterytics"]["showConnectionType"] = self.showConnectionTypeCheckbox.GetValue()
 		config.conf["btBatterytics"]["showConnectionDuration"] = (
 			self.showConnectionDurationCheckbox.GetValue()
@@ -273,8 +343,16 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		config.conf["btBatterytics"]["reportCaseLeft"] = self.reportCaseLeftCheckbox.GetValue()
 		config.conf["btBatterytics"]["historyMaxCycles"] = self.historyMaxCyclesSpinner.GetValue()
 		config.conf["btBatterytics"]["historyMaxDays"] = self.historyMaxDaysSpinner.GetValue()
+		config.conf["btBatterytics"]["recordReadings"] = self.recordReadingsCheckbox.GetValue()
+		config.conf["btBatterytics"]["readingsMaxDays"] = self.readingsMaxDaysSpinner.GetValue()
 		if UsageTracker.current is not None:
 			UsageTracker.current.prune_history()
+			# The files can be large: the old readings are deleted in the background.
+			threading.Thread(
+				target=UsageTracker.current.readings.prune,
+				args=(time.time(),),
+				daemon=True,
+			).start()
 		config.conf["btBatterytics"]["enableLowBatteryAlert"] = self.enableLowBatteryAlertCheckbox.GetValue()
 		config.conf["btBatterytics"]["lowBatteryThreshold"] = self.lowBatteryThresholdSpinner.GetValue()
 		checkedMethods = set(self.alertMethodsList.CheckedItems)
@@ -282,6 +360,7 @@ class BtBatteryticsSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		config.conf["btBatterytics"]["alertBeep"] = 1 in checkedMethods
 		config.conf["btBatterytics"]["alertCustomSound"] = 2 in checkedMethods
 		config.conf["btBatterytics"]["dropAlertStep"] = self.dropAlertStepSpinner.GetValue()
+		config.conf["btBatterytics"]["monitorMinutes"] = self.monitorMinutesSpinner.GetValue()
 		config.conf["btBatterytics"]["connectionCheckSeconds"] = self.connectionCheckSpinner.GetValue()
 		if shared.plugin is not None:
 			shared.plugin.restart_monitor()

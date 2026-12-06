@@ -28,6 +28,7 @@ from .stats import (
 	_device_sort_choices,
 	_display_name,
 	_export_formats,
+	_export_notes,
 	_flatten_cycle_blocks,
 	_format_export,
 	_format_row_text,
@@ -122,8 +123,9 @@ class UsageStatsDialog(wx.Dialog):
 		self._deviceSort = section["statsSortDevices"]
 		self._cycleSort = section["statsSortCycles"]
 		# What Export acts on: the "selected" rows, the "device" of the current row, or "all" rows.
-		self._exportScope = "all"
+		self._exportScope = "device"
 		self._exportDetailed = section["statsExportDetailed"]
+		self._exportNotes = section["statsExportNotes"]
 		# The devices whose finished cycles are shown. At first only the cycle in progress is shown.
 		self._expanded = set()
 		self._refreshing = False
@@ -266,22 +268,30 @@ class UsageStatsDialog(wx.Dialog):
 		# there are.
 		ui.message(_("{number} of {total}").format(number=target + 1, total=len(order)))
 
+	def _cycleOrders(self):
+		"""The finished cycles of every device in the order that is shown: {device key: cycle numbers}."""
+		return {deviceKey: [row.key[1] for row in block[2]] for deviceKey, block in self._blocksByKey.items()}
+
+	def _startManualCycles(self, tracker):
+		"""Make the sort of the cycles manual, starting from the order that is shown for every device."""
+		tracker.set_cycle_orders(self._cycleOrders())
+		self._cycleSort = "manual"
+		config.conf["btBatterytics"]["statsSortCycles"] = "manual"
+
 	def _moveRow(self, statsList, step):
 		"""Control+Shift+Up or Down: move the device of the current row, or a finished cycle of a device.
 
-		A device is moved by its row of the summary list, or by its cycle in progress in the cycle list. A finished
-		cycle is moved among the finished cycles of its device. Each needs the manual sort.
+		A device is moved by its row of the summary list, or by its cycle in progress in the cycle list, and it
+		needs the manual sort of the devices. A finished cycle is moved among the finished cycles of its device
+		whatever the sort of the cycles: the sort becomes manual, and keeps the order that was shown.
 		"""
 		tracker = UsageTracker.current
 		key = statsList.focusedKey()
 		if tracker is None or key is None:
 			return
 		deviceKey, number = key
-		if statsList is self.cyclesList and number is not None:
-			if self._cycleSort != "manual":
-				# Translators: spoken when trying to move a cycle without the manual sort
-				ui.message(_("To move cycles, choose Manual in the Sort menu, under Cycles by"))
-				return
+		movesCycle = statsList is self.cyclesList and number is not None
+		if movesCycle:
 			order = [row.key[1] for row in self._blocksByKey[deviceKey][2]]
 			position = order.index(number)
 		else:
@@ -296,13 +306,65 @@ class UsageStatsDialog(wx.Dialog):
 			# The row is already at the end of its list.
 			tones.beep(220, 60)
 			return
+		switched = movesCycle and self._cycleSort != "manual"
+		if switched:
+			self._startManualCycles(tracker)
 		order[position], order[target] = order[target], order[position]
-		if statsList is self.cyclesList and number is not None:
+		if movesCycle:
 			tracker.set_cycle_order(deviceKey, order)
 		else:
 			tracker.set_device_order(order)
 		self._reload()
-		ui.message(_("{number} of {total}").format(number=target + 1, total=len(order)))
+		message = _("{number} of {total}").format(number=target + 1, total=len(order))
+		if switched:
+			# Translators: spoken before the position of a cycle, when moving it made the sort of the cycles manual
+			message = _("Cycles sorted manually. {position}").format(position=message)
+		ui.message(message)
+
+	def _editNote(self, statsList):
+		"""Ask for the note of the cycle of the current row of the cycle list. An empty note removes it."""
+		tracker = UsageTracker.current
+		key = statsList.focusedKey()
+		if tracker is None or statsList is not self.cyclesList or key is None or key[0] not in self._deviceInfo:
+			return
+		deviceKey, number = key
+		noteColumn = [columnId for columnId, label in self._cycleTextColumns].index("note")
+		name = self._deviceNames[deviceKey]
+		if number is None:
+			# Translators: question when writing the note of the cycle in progress. {name} is the name of the device.
+			question = _("Note for the cycle in progress of {name} (leave empty to remove the note):")
+		else:
+			# Translators: question when writing the note of a finished cycle. {number} is the number of the cycle
+			# and {name} the name of the device.
+			question = _("Note for cycle {number} of {name} (leave empty to remove the note):")
+		with wx.TextEntryDialog(
+			self,
+			question.format(number=number, name=name),
+			# Translators: title of the dialog to write the note of a cycle in the statistics
+			_("Cycle note"),
+			value=self._cycleRowsByKey[key].text[noteColumn],
+		) as dialog:
+			if dialog.ShowModal() != wx.ID_OK:
+				return
+			note = dialog.GetValue().strip()
+		tracker.set_note(deviceKey, number, note)
+		if note:
+			self._showNoteColumn()
+		self._reload()
+		# Translators: spoken after the note of a cycle was saved or removed in the statistics
+		ui.message(_("Note saved") if note else _("Note removed"))
+
+	def _showNoteColumn(self):
+		"""The first time a note is written, add the column of the notes to the cycle list."""
+		section = config.conf["btBatterytics"]
+		if section["statsNoteColumnShown"]:
+			return
+		section["statsNoteColumnShown"] = True
+		ids = _visible_columns("statsCycleColumns", _cycle_columns())
+		if "note" not in ids:
+			ids.append("note")
+		section["statsCycleColumns"] = ",".join(ids)
+		self.cyclesList.setVisible(ids)
 
 	def _toggleDevice(self):
 		"""Expand or collapse the finished cycles of the device of the current row of the cycle list."""
@@ -338,14 +400,15 @@ class UsageStatsDialog(wx.Dialog):
 		elif control and keyCode == wx.WXK_DELETE:
 			# Control+Delete deletes the current row (or the selected rows), Control+Shift+Delete the device.
 			self._deleteRows(statsList, evt.ShiftDown())
-		elif control and not evt.ShiftDown() and keyCode == ord("E"):
-			menu = self._exportMenu(statsList)
-			statsList.PopupMenu(menu)
-			menu.Destroy()
+		elif control and keyCode == ord("E"):
+			# Control+E exports the current device, Control+Shift+E all the rows of the list.
+			self._popupExportMenu(statsList, "all" if evt.ShiftDown() else "device")
 		elif control and evt.ShiftDown() and keyCode in (wx.WXK_UP, wx.WXK_DOWN):
 			self._moveRow(statsList, -1 if keyCode == wx.WXK_UP else 1)
 		elif control and evt.ShiftDown() and keyCode in (wx.WXK_LEFT, wx.WXK_RIGHT):
 			self._moveList(statsList, -1 if keyCode == wx.WXK_LEFT else 1)
+		elif control and evt.ShiftDown() and keyCode == ord("N"):
+			self._editNote(statsList)
 		elif control and evt.ShiftDown() and keyCode == ord("R"):
 			self._markCaseCharged(statsList)
 		elif keyCode == wx.WXK_F5 and not evt.HasAnyModifiers():
@@ -398,9 +461,9 @@ class UsageStatsDialog(wx.Dialog):
 		if hasDevice:
 			renameItem = menu.Append(wx.ID_ANY, _("Rena&me device...\tF2"))
 			self.Bind(wx.EVT_MENU, lambda e: self._renameDevice(statsList), renameItem)
-		# The row moves only with the manual sort of its kind (devices, or the finished cycles of a device).
+		# A finished cycle can always be moved. A device moves only with the manual sort of the devices.
 		cycleRow = statsList is self.cyclesList and key is not None and key[1] is not None
-		if key is not None and (self._cycleSort if cycleRow else self._deviceSort) == "manual":
+		if key is not None and (cycleRow or self._deviceSort == "manual"):
 			# Translators: items of the context menu of the statistics lists, followed by their keys
 			upItem = menu.Append(wx.ID_ANY, _("Move row u&p\tCtrl+Shift+Up"))
 			downItem = menu.Append(wx.ID_ANY, _("Move row do&wn\tCtrl+Shift+Down"))
@@ -410,6 +473,10 @@ class UsageStatsDialog(wx.Dialog):
 		afterItem = menu.Append(wx.ID_ANY, _("Move l&ist after\tCtrl+Shift+Right"))
 		self.Bind(wx.EVT_MENU, lambda e: self._moveList(statsList, -1), beforeItem)
 		self.Bind(wx.EVT_MENU, lambda e: self._moveList(statsList, 1), afterItem)
+		if statsList is self.cyclesList and key is not None:
+			# Translators: item of the context menu of the cycle list, followed by its key
+			noteItem = menu.Append(wx.ID_ANY, _("Cycle &note...\tCtrl+Shift+N"))
+			self.Bind(wx.EVT_MENU, lambda e: self._editNote(statsList), noteItem)
 		copyRowItem = menu.Append(wx.ID_ANY, _("Copy &row\tCtrl+C"))
 		copyDeviceItem = menu.Append(wx.ID_ANY, _("Copy &device\tCtrl+Shift+C"))
 		self.Bind(wx.EVT_MENU, lambda e: self._copyCurrent(statsList, False), copyRowItem)
@@ -498,6 +565,10 @@ class UsageStatsDialog(wx.Dialog):
 		if attribute == "_deviceSort" and key == "manual" and tracker is not None:
 			# The manual order starts from the order that was in use.
 			tracker.init_manual_order([deviceKey for deviceKey, number in self._summaryOrder])
+			self._reload()
+		elif attribute == "_cycleSort" and key == "manual" and tracker is not None:
+			# The same for the cycles: the order that is shown becomes the order of the user.
+			self._startManualCycles(tracker)
 			self._reload()
 		else:
 			self._refresh()
@@ -755,6 +826,19 @@ class UsageStatsDialog(wx.Dialog):
 		# Translators: spoken after choosing whether the connection time of a device is measured
 		ui.message(_("Measuring on") if ignored else _("Measuring off"))
 
+	def _popupExportMenu(self, statsList, scope=None):
+		"""Show the Export menu, with the scope of the key that opened it checked."""
+		if scope is not None:
+			self._exportScope = scope
+		menu = self._exportMenu(statsList)
+		statsList.PopupMenu(menu)
+		menu.Destroy()
+
+	def _chooseExportScope(self, statsList, scope):
+		"""Another scope was chosen in the Export menu: show the menu again, so that a format can be chosen."""
+		self._exportScope = scope
+		wx.CallAfter(self._popupExportMenu, statsList)
+
 	def _exportMenu(self, statsList):
 		menu = wx.Menu()
 		scopes = (
@@ -766,13 +850,18 @@ class UsageStatsDialog(wx.Dialog):
 		for scope, label in scopes:
 			item = menu.AppendRadioItem(wx.ID_ANY, label)
 			item.Check(self._exportScope == scope)
-			self.Bind(wx.EVT_MENU, lambda e, scope=scope: setattr(self, "_exportScope", scope), item)
+			self.Bind(wx.EVT_MENU, lambda e, scope=scope: self._chooseExportScope(statsList, scope), item)
 		menu.AppendSeparator()
 		# Translators: a check box item of the Export menu. When checked, exports have extra columns with
 		# exact values (seconds, percent, ISO dates) and the identity of the device.
 		detailedItem = menu.AppendCheckItem(wx.ID_ANY, _("Include &detailed values"))
 		detailedItem.Check(self._exportDetailed)
 		self.Bind(wx.EVT_MENU, lambda e: self._setExportDetailed(not self._exportDetailed), detailedItem)
+		# Translators: a check box item of the Export menu. When checked, exports end with notes that explain how
+		# the values were measured and what they cannot tell.
+		notesItem = menu.AppendCheckItem(wx.ID_ANY, _("Include &notes about the values"))
+		notesItem.Check(self._exportNotes)
+		self.Bind(wx.EVT_MENU, lambda e: self._setExportNotes(not self._exportNotes), notesItem)
 		menu.AppendSeparator()
 		for toFile, groupLabel in ((False, _("&Copy to clipboard as")), (True, _("&Save to a file as"))):
 			subMenu = wx.Menu()
@@ -797,6 +886,17 @@ class UsageStatsDialog(wx.Dialog):
 	def _setExportDetailed(self, detailed):
 		self._exportDetailed = detailed
 		config.conf["btBatterytics"]["statsExportDetailed"] = detailed
+
+	def _setExportNotes(self, notes):
+		self._exportNotes = notes
+		config.conf["btBatterytics"]["statsExportNotes"] = notes
+
+	def _exportNotesFor(self, statsList):
+		"""The notes for the end of an export of a list: none if the user turned them off."""
+		if not self._exportNotes:
+			return []
+		volume = self._exportDetailed or "volume" in statsList.visibleIds()
+		return _export_notes(statsList is self.summaryList, volume, self._exportDetailed)
 
 	def _exportTable(self, statsList):
 		"""The title, headers and rows (values) to export from a list, according to the export scope.
@@ -836,7 +936,7 @@ class UsageStatsDialog(wx.Dialog):
 			# Translators: spoken when there is nothing to export
 			ui.message(_("Nothing to export"))
 			return
-		text = _format_export(fmt, title, headers, rows)
+		text = _format_export(fmt, title, headers, rows, self._exportNotesFor(statsList))
 		if not toFile:
 			if api.copyToClip(text):
 				# Translators: spoken after the statistics were copied to the clipboard
@@ -878,7 +978,11 @@ class UsageStatsDialog(wx.Dialog):
 			ui.message(_("Nothing to export"))
 			return
 		path = os.path.join(tempfile.gettempdir(), f"bluetooth-battery-{name}.html")
-		if not self._writeFile(path, "html", _format_export("html", title, headers, rows)):
+		if not self._writeFile(
+			path,
+			"html",
+			_format_export("html", title, headers, rows, self._exportNotesFor(statsList)),
+		):
 			return
 		try:
 			os.startfile(path)

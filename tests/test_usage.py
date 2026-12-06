@@ -80,9 +80,49 @@ def test_a_device_that_counts_elapsed_time_lasts_until_the_level_was_seen_droppi
 	# the recharge happened between the readings of days 25 and 26: it is placed halfway
 	assert record["end"] == pytest.approx(t0 + 25.5 * DAY)
 	assert entry["cycle_start"] == pytest.approx(t0 + 25.5 * DAY)
+	# a lower level counts when it is read twice in a row: the monitor reads it again a few minutes later
 	tracker.update([keyboard(95)], now=t0 + 36 * DAY)
+	tracker.update([keyboard(95)], now=t0 + 36 * DAY + 300)
 	assert entry["active"] == pytest.approx(10.5 * DAY)
 	assert bt.stats._full_charge_seconds(record["secs"], 100, 78) == pytest.approx(20 * DAY * 100 / 22)
+
+
+def test_a_dip_of_the_reported_level_is_not_the_lowest_level(bt, device):
+	tracker = bt.usage.UsageTracker()
+	t = 1_000_000.0
+	for step, level in enumerate((100, 90, 90, 80, 80, 70, 80, 80, 80)):
+		tracker.update([device(level)], now=t + step * 600)
+	# 70 was read once and the level came back: the lowest level is 80
+	assert tracker._data["AA"]["min_level"] == 80
+	# read twice in a row, a lower level counts
+	for step, level in enumerate((70, 70), start=9):
+		tracker.update([device(level)], now=t + step * 600)
+	assert tracker._data["AA"]["min_level"] == 70
+
+
+def test_a_jump_of_twenty_points_is_not_a_recharge(bt, device):
+	tracker = bt.usage.UsageTracker()
+	t = 1_000_000.0
+	for step, level in enumerate((100, 90, 90, 80, 80, 70, 70, 70)):
+		tracker.update([device(level)], now=t + step * 600)
+	# the level comes back by 20 points (a device that reports a wrong level for a while): the cycle goes on
+	tracker.update([device(90)], now=t + 8 * 600)
+	assert tracker._data["AA"]["history"] == []
+	assert tracker._data["AA"]["start_level"] == 100
+	# 22 points above the lowest level is a recharge
+	tracker.update([device(92)], now=t + 9 * 600)
+	record = tracker._data["AA"]["history"][-1]
+	assert (record["from"], record["to"]) == (100, 70)
+
+
+def test_the_last_reading_before_a_recharge_is_the_lowest_level_of_the_cycle(bt, device):
+	tracker = bt.usage.UsageTracker()
+	t = 1_000_000.0
+	for step, level in enumerate((100, 90, 90, 80, 80, 70, 100)):
+		tracker.update([device(level)], now=t + step * 600)
+	record = tracker._data["AA"]["history"][-1]
+	assert (record["from"], record["to"]) == (100, 70)
+	assert tracker._data["AA"]["min_level"] == 100 and tracker._data["AA"]["pending_min"] is None
 
 
 def test_the_connected_time_is_not_counted_while_the_device_is_away(bt, device):

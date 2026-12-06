@@ -21,8 +21,12 @@ def plugin(bt, device, monkeypatch):
 	"""The plugin with fakes for what NVDA shows and plays. The fakes are in .spoken, .boxes, .sounds, .beeps."""
 	package = bt.package
 	instance = package.GlobalPlugin()
-	fakes = SimpleNamespace(spoken=[], sounds=[], beeps=[], answers=[], boxes=[])
-	monkeypatch.setattr(package, "ui", SimpleNamespace(message=fakes.spoken.append))
+	fakes = SimpleNamespace(spoken=[], delayed=[], sounds=[], beeps=[], answers=[], boxes=[])
+	def delayed_message(text, *args, **kwargs):
+		fakes.delayed.append(text)
+		fakes.spoken.append(text)
+
+	monkeypatch.setattr(package, "ui", SimpleNamespace(message=fakes.spoken.append, delayedMessage=delayed_message))
 	monkeypatch.setattr(package, "tones", SimpleNamespace(beep=lambda *args: fakes.beeps.append(args)))
 	monkeypatch.setattr(package, "nvwave", SimpleNamespace(playWaveFile=lambda path, **kw: fakes.sounds.append((path, kw))))
 	monkeypatch.setattr(package, "threading", SimpleNamespace(Thread=_Now))
@@ -52,7 +56,7 @@ def plugin(bt, device, monkeypatch):
 def _scan(plugin, bt, device, level, rank=None):
 	"""One scan of the background monitor, with the device at this level."""
 	results = [device(level, rank)]
-	bt.package.collect_bluetooth_battery = lambda: results
+	bt.package.collect_bluetooth_battery = lambda **kwargs: results
 	plugin._last_slow_check = float("-inf")
 	plugin._monitor_scan()
 
@@ -96,6 +100,33 @@ def test_the_sounds_of_several_alerts_play_one_after_another_until_their_end(bt,
 	assert [name for name, options in played] == ["lowBattery.wav", "deviceConnected.wav", "chargingCase.wav"]
 	# NVDA stops a sound when another one starts, unless the call waits for the end of the sound
 	assert all(options == {"asynchronous": False} for name, options in played)
+
+
+def test_the_speech_of_an_alert_with_a_window_comes_after_the_window(bt, plugin):
+	empty = {"level_drop": [], "connected": [], "disconnected": [], "case": []}
+	plugin._show_alerts({**empty, "low_battery": ["Buds battery low: 20%"]})
+	assert plugin.fakes.delayed == ["Buds battery low: 20%"] and plugin.fakes.boxes == ["Buds battery low: 20%"]
+	# an alert without a window is spoken at once
+	plugin.fakes.delayed.clear()
+	plugin._show_alerts({**empty, "low_battery": [], "level_drop": ["Buds battery 40%"]})
+	assert plugin.fakes.delayed == [] and plugin.fakes.spoken[-1] == "Buds battery 40%"
+
+
+def test_the_sounds_wait_for_each_other(bt, plugin, monkeypatch):
+	for name in bt.sounds._SOUND_FILES.values():
+		(bt.folder / name).write_bytes(b"")
+	monkeypatch.setattr(bt.package, "_sounds_dir", lambda: str(bt.folder))
+	held = []
+
+	def play(path, **kwargs):
+		held.append(bt.package._sound_lock.locked())
+
+	monkeypatch.setattr(bt.package, "nvwave", SimpleNamespace(playWaveFile=play))
+	bt.conf["alertSpeech"] = False
+	bt.conf["alertCustomSound"] = True
+	plugin._notify({"low_battery": ["a"], "level_drop": ["b"], "connected": [], "disconnected": [], "case": []})
+	assert held == [True, True]
+	assert not bt.package._sound_lock.locked()
 
 
 def test_a_beep_replaces_a_missing_sound_file(bt, plugin, monkeypatch):
@@ -143,6 +174,16 @@ def test_the_charging_case_alert_and_the_question(bt, device, plugin):
 	snapshot = tracker.case_snapshot("AA")
 	assert snapshot["case_used"] == 0.0 and snapshot["case_rounds"] == pytest.approx([5.4])
 	assert not snapshot["case_pending"] and not snapshot["case_ask"]
+
+
+def test_the_background_check_follows_the_interval_of_the_settings(bt, plugin, monkeypatch):
+	bt.conf["monitorMinutes"] = 3
+	assert bt.package._monitor_interval_ms() == 3 * 60 * 1000
+	delays = []
+	monkeypatch.setattr(bt.package, "wx", SimpleNamespace(CallLater=lambda delay, *args: delays.append(delay)))
+	monkeypatch.setattr(bt.package, "collect_bluetooth_battery", lambda **kwargs: [])
+	plugin._monitor_tick()
+	assert delays == [3 * 60 * 1000]
 
 
 def test_the_report_tells_the_time_since_the_last_recharge_of_a_device_that_counts_elapsed_time(bt, device, plugin):

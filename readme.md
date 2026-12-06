@@ -24,6 +24,11 @@ Optionally, the connection type label and the connection time can be shown:
 - `device name (LE) battery xx%`
 - `device name battery xx% (connected 2 hr 5 min)`
 
+The volume of the audio output can also be said, right after the battery level (see Settings and Audio Volume):
+
+- `device name battery xx%, volume 40%`
+- `device name battery xx%, volume muted`
+
 If you gave a device a name of your own (see Battery Statistics), that name is announced instead of the name Windows gave.
 
 ## Settings
@@ -38,6 +43,7 @@ A dedicated settings page is available under NVDA → Preferences → Settings �
 
 ### What is announced for each device
 
+- **Show the audio volume of devices** — Say the volume of the audio output of each device that has one, such as headphones or a speaker, and whether it is muted (off by default, see Audio Volume).
 - **Show connection type (Classic / LE)** — Append a label indicating whether the device uses Bluetooth Classic or Bluetooth Low Energy.
 - **Show connection duration** — Announce how long the device has been connected.
 - **Speak total connection time since the last recharge** — Chooses which connection time is announced, and turns the measurement on (enabled by default).
@@ -50,6 +56,10 @@ A dedicated settings page is available under NVDA → Preferences → Settings �
 - **View battery statistics...** — Opens the battery statistics window (see below).
 - **Keep at most this many finished cycles per device** — From 5 to 5000, 500 by default. The oldest cycles are deleted beyond this number.
 - **Delete finished cycles older than this many days** — 0 keeps them all (the default).
+- **Record detailed battery readings (a file for each device)** — Write the battery level, the connection status and the volume of each device to a file of its own, for analysis (off by default, see Detailed Readings).
+- **Delete detailed readings older than this many days** — 90 by default, 0 keeps them all.
+- A line tells how much space the detailed readings use.
+- **Open the data folder...** — Opens the folder with the records and the detailed readings (see Data and Settings).
 
 ### Alerts
 
@@ -61,6 +71,7 @@ A dedicated settings page is available under NVDA → Preferences → Settings �
   - **Play the sound of the alert** (see Alert Sounds)
 - **Browse sound folder...** — Opens the folder with the sound files of the alerts, so you can replace them.
 - **Level drop alerts: alert each time the battery drops by this many points** — From 1 to 50, 10 by default.
+- **Check battery levels in the background every this many minutes** — From 1 to 10, 5 by default. It is how often the alerts, the connection time and the statistics are updated while the add-on works in the background.
 - **Check for device connection changes every this many seconds** — From 5 to 300, 15 by default. Used only while a device has a connect or disconnect alert.
 
 ## Connection Time Tracking
@@ -69,7 +80,7 @@ The add-on keeps a record of how long each device is connected between two recha
 
 - A device starts being tracked the first time the add-on sees it, at any battery level. The first cycle of a device may therefore be shorter than the real one if the device was not full at that moment.
 - Only the time the device is seen as connected is counted. Time while it is disconnected is not counted, but the total counted so far is kept.
-- A recharge is detected when the battery is at least 15 percentage points above the lowest level seen in the current cycle. This also works for devices that never reach 100%. The finished cycle is saved and counting restarts from zero. Time is not counted while the battery level is rising (charging).
+- A recharge is detected when the battery is at least 22 percentage points above the lowest level seen in the current cycle. The margin is wide on purpose: some devices report a level that jumps up by 20 points for a while and comes back, and that is not a recharge. This also works for devices that never reach 100%. The finished cycle is saved and counting restarts from zero. Time is not counted while the battery level is rising (charging).
 - If Windows reports that a Classic device has been connected longer than the add-on has counted, the longer value is used. LE devices have no such value, so their total covers only the time the add-on has observed them.
 - Gaps of more than 15 minutes between two observations (for example while the computer sleeps) are not counted.
 - Cycles shorter than 30 minutes are not saved as finished cycles.
@@ -82,7 +93,7 @@ Some devices stay powered on but are rarely connected to the computer. An exampl
 
 With it:
 
-- The time of a cycle runs from the recharge to the last moment when the battery level was seen dropping. It does not run until the next time you check, because the level is only known when it is read, and Windows can show an old level for a device that is not connected.
+- The time of a cycle runs from the recharge to the last moment when the battery level was seen dropping. A lower level counts when it is read twice in a row, which the background check does within minutes. It does not run until the next time you check, because the level is only known when it is read, and Windows can show an old level for a device that is not connected.
 - A recharge is detected the first time you read the battery after it. Its moment is taken as halfway between the last reading before it and that one.
 - The estimates (full charge, drain rate, time left, trend) and the Recharged every column use these times, which are shown in days from two days on. The first cycle begins when the add-on first sees the device, whatever its level.
 - In the report, the line of the device shows the time since its last recharge instead of the connected time.
@@ -106,11 +117,48 @@ With it:
 
 Leave it off for devices whose level goes down evenly. The estimates stay rough, because the level of such a device does not go down evenly, so the most reliable figures are the real times between recharges: Average, Shortest, Longest and Recharged every.
 
+## Audio Volume
+
+For devices that play sound, such as headphones and speakers, BT-Batterytics also reads the volume of their audio output, because it changes how long the battery lasts. It is read in the background, with the battery levels. Saying it in the report is optional (**Show the audio volume of devices** in the settings).
+
+- Windows has an audio output for each audio device, with a name like "Headphones (Rose Stereo)". The volume is matched to a Bluetooth device when the name of the device is part of the name of the output. If two devices have the same name, or the name of the output does not contain the name of the device, there is no volume for the device.
+- It is the volume of Windows for that output, from 0 to 100%, and whether it is muted. It is not a sound level at the ear. If a device has two outputs, for example one for music and one for calls, the one that Windows plays on is used.
+- Devices with no audio output that is active (a keyboard, a mouse, headphones that are not connected) have no volume.
+- The volume is read when the battery levels are checked, so a short change between two checks is not seen.
+- For each cycle the average volume is kept, over the time that is counted. Time while the device is muted counts as 0. The lowest and the highest volume of the cycle (not counting the muted time) are kept as well, and are in the exports with detailed values.
+- The average is empty when the volume is known for less than half of the time counted in the cycle, for example for a cycle that began before the volume was recorded, and for devices that count elapsed time.
+- The volume can be compared between cycles of the same device. It cannot be compared with the volume used in the tests of a manufacturer, or between different devices. Other things that change battery life, such as noise cancelling, are not recorded: write them in a cycle note.
+
+## Detailed Readings
+
+The statistics keep a summary of each cycle. For anyone who wants to analyse the battery of a device in depth, for example in a spreadsheet or with an AI tool, BT-Batterytics can also record the readings themselves. It is off by default: turn on **Record detailed battery readings** in the settings.
+
+- A file for each device, in the `readings` folder of the data folder (see Data and Settings). It is named after the device as you see it, for example `Rose.jsonl`: the name you gave it, else the name Windows gave. Two devices with the same name get `Rose.jsonl` and `Rose (2).jsonl`. When you rename a device, the file is renamed with it. Which file belongs to which device is kept in the records, so the name is only a label.
+- Each line is one reading in JSON Lines format, for example `{"t":1767225600,"l":80,"s":0,"v":45}`:
+  - `t` — The time, in seconds since 1970 (UTC).
+  - `l` — The battery level, as Windows reports it, before any filtering.
+  - `s` — The connection status: 0 connected, 1 unknown, 2 disconnected.
+  - `e` — Only when a recharge was detected: `"recharge"`. It marks the scan that detected it, not the moment of the recharge.
+  - `v` — The volume of the audio output in percent, only for a device that has one that is active.
+  - `m` — 1 when that output is muted.
+- A line is written only when it is new information: the level, the status, the volume or the mute changed since the previous line, a recharge was detected, or half an hour passed with no change. A long stretch without lines means that nothing changed.
+- A device whose measurement is turned off is not recorded, and neither is a disconnected device that the add-on has never seen connected.
+- The level of a device that is not connected is the last one that Windows kept, so read the level together with the status.
+- Readings older than **Delete detailed readings older than this many days** (90 by default, 0 keeps them all) are deleted once a day while the add-on records, and when you save the settings. A damaged line is deleted with them. **Delete device** in the statistics deletes the file of the device too.
+- The files stay on your computer. They can show when you used your devices.
+
 ## Battery Statistics
 
 **View battery statistics...** in the settings panel opens a window with two lists. The command "Open the Bluetooth battery statistics" in the Input Gestures dialog opens it directly. The window shows the stored records even when the measurement is turned off.
 
 Devices are listed in the same order as in the spoken report: connected, unknown, disconnected, then by name. Devices that were not in the latest scan come last.
+
+### The level in the report and in the statistics
+
+The report of the hotkey scans the devices when you press it, so it gives the level that Windows reports now. The statistics show something else, and they are a picture of the moment when the window was opened (F5 scans again):
+
+- The Battery column of the cycles is the level at the start of the cycle and the lowest level of the cycle. It is not the level now, so it can be lower than the report.
+- A device that is disconnected, or whose measurement is turned off, keeps the last level that was read.
 
 ### Summary per device
 
@@ -123,6 +171,7 @@ One row per device:
 - **Average**, **Shortest**, **Longest** — Connected time of the finished cycles.
 - **Full charge (est.)** — Estimated runtime on a full charge, calculated from how much battery each cycle used. This makes cycles that did not start at 100% comparable.
 - **Drain rate** — Battery points used per hour of connection, usually, or per day if the device drains slowly.
+- **Volume (avg)** — The average volume of the finished cycles, each counting as long as its time (see Audio Volume). It is empty until a finished cycle has a volume. If you chose your columns before, add it in Choose columns.
 - **Recharged every** — Average time between two recharges.
 - **Last recharge** — When the last recharge was detected.
 - **Trend** — The latest 3 cycles compared with the earlier ones, for example "12% shorter" or "stable" (a difference below 5%). At least 4 cycles are needed.
@@ -136,13 +185,15 @@ For each device, only the cycle in progress ("current") is shown at first. The f
 - **Cycle** — Cycle number.
 - **State** — "collapsed" or "expanded" on the row of the cycle in progress, empty for devices that have no finished cycles.
 - **Duration** — Connected time of the cycle.
-- **Battery** — Battery level at the start of the cycle and the lowest level reached, for example "100% to 23%".
+- **Battery** — Battery level at the start of the cycle and the lowest level reached, for example "100% to 23%". The lowest level counts when it is read twice in a row, or just before a recharge: some devices report a dip that comes back at once, for example 70%, 60%, 70%, and it is not counted.
 - **Drain rate** — Battery points used per hour during that cycle.
 - **Full charge (est.)** — Estimated runtime on a full charge for that cycle.
+- **Volume (avg)** — The average volume during the cycle (see Audio Volume). If you chose your columns before, add it in Choose columns.
 - **Ended** — When the recharge that ended the cycle was detected.
 - **Time counted** — Whether the time of the cycle is connected time or elapsed time (see Devices That Are Not Always Connected). This column is added the first time you count elapsed time, and you can hide it.
+- **Note** — The note that you wrote for the cycle (see Cycle note). This column is added the first time you write a note, and you can hide it.
 
-Estimates ignore cycles that used fewer than 10 battery points, because Bluetooth battery levels are often reported in coarse steps. An empty cell means there is not enough data yet. Estimates become more reliable as more cycles are recorded.
+Estimates ignore cycles that used fewer than 10 battery points, because Bluetooth battery levels are often reported in coarse steps. The cycle in progress needs 20 points, because it has only just started and one coarse step would give a very wrong speed. The full charge estimate and the trend count each cycle in proportion to the battery points it used, so that a short cycle weighs less than a long one. An empty cell means there is not enough data yet. Estimates become more reliable as more cycles are recorded.
 
 ## Statistics Window Commands
 
@@ -170,16 +221,20 @@ No key. Choose the order of the devices (report order, name, number of cycles, a
 
 ### Move a device or a cycle
 
-**Control+Shift+Up** and **Control+Shift+Down**. It needs the manual sort: choose Manual in the Sort menu, under Devices by to move devices, and under Cycles by to move cycles. The first time you choose Manual for the devices, the order that was in use becomes your order.
+**Control+Shift+Up** and **Control+Shift+Down**.
 
-- In the summary list, and on the row of the cycle in progress in the cycle list, the keys move the device, with all its rows.
-- On a finished cycle of an expanded device, the keys move that cycle among the finished cycles of the device.
+- In the summary list, and on the row of the cycle in progress in the cycle list, the keys move the device, with all its rows. This needs the manual sort of the devices: choose Manual in the Sort menu, under Devices by. The first time you choose it, the order that was in use becomes your order.
+- On a finished cycle of an expanded device, the keys move that cycle among the finished cycles of the device, whatever the sort of the cycles. The sort of the cycles becomes Manual by itself, and keeps the order that was shown, for every device. Choosing Manual under Cycles by in the Sort menu does the same.
 
 NVDA says the new position, for example "2 of 5", and a beep means that the row is already at the end. The order is remembered. A device that the add-on sees for the first time, and a cycle that has just finished, are put first.
 
 ### Move the lists
 
 **Control+Shift+Left** and **Control+Shift+Right** move the list that has the focus before or after the other one. The window opens on the list that comes first, so you can choose the one you look at most. The order is remembered.
+
+### Cycle note
+
+**Control+Shift+N** on a row of the cycle list, or **Cycle note...** in the context menu, writes a note for the cycle: for example, "new battery", "used a lot with the screen on" or "firmware updated". The note of an existing cycle is shown to be changed, and an empty note removes it. The note of the cycle in progress goes with the cycle when it finishes. A cycle that is too short to be saved (less than 30 minutes) loses its note. The notes are shown in the Note column of the cycle list, which is added the first time you write a note, and you can hide it. They are copied and exported with the other columns.
 
 ### Choose columns
 
@@ -206,10 +261,11 @@ Only the columns that are shown are copied, as "Header: value" pairs.
 
 ### Export
 
-**Control+E** opens the Export menu. It has these parts:
+**Control+E** opens the Export menu for the current device, and **Control+Shift+E** opens it for all the rows of the list. It has these parts:
 
-- **What to export** — The selected rows, the current device, or all rows of the list. The checked choice is in use.
-- **Include detailed values** — Checked by default and remembered. It adds to the columns of the list the identity of the device (its address and both names) and exact values: seconds, battery percentages, battery points used, ISO 8601 dates. Without it, the columns that are shown in the list are exported.
+- **What to export** — The selected rows, the current device, or all rows of the list. The menu opens with the choice of the key you pressed checked. Choosing another one shows the menu again, so that you can then choose the format. In the Export submenu of the context menu, the checked choice is the one used last (the current device at first).
+- **Include detailed values** — Checked by default and remembered. It adds to the columns of the list the identity of the device (its address and both names) and exact values: seconds, battery percentages, battery points used, the average, lowest and highest volume, ISO 8601 dates. Without it, the columns that are shown in the list are exported.
+- **Include notes about the values** — Checked by default and remembered. It ends the export with notes that explain how the values were measured and what they cannot tell: the battery levels are the ones Windows reports, how times are counted, that the estimates are extrapolated, what the volume is and is not, and that other conditions are not recorded unless you wrote them in a cycle note. They are for the people and the AI tools that analyse the export, so that you do not have to explain it each time. In JSON they are the `notes` list. In CSV and tab-separated values they are rows after a blank row: uncheck this item if you do not want them in a spreadsheet.
 - **Copy to clipboard as** and **Save to a file as** — Plain text, Markdown table, CSV, tab-separated values (to paste into a spreadsheet), JSON (numbers stay numbers), or HTML table. CSV files are saved with a byte order mark so that Excel shows all letters correctly.
 - **Open as an HTML report in the browser** — Makes a page with a heading and the table, and opens it in your web browser.
 
@@ -270,7 +326,7 @@ The estimate has limits:
 
 ### Alert Sounds
 
-The alert methods: speech says, for example, "device name connected" or "device name battery 80%"; the double beep is the same for all alerts; the sound of the alert is a .wav file in the `sounds` folder of the add-on (next to the `globalPlugins` folder). Use **Browse sound folder...** in the settings to open it, and replace a file to change a sound. If a file is missing, a beep is played instead. When several alerts come together, their sounds play one after another. The files:
+The alert methods: speech says, for example, "device name connected" or "device name battery 80%"; the double beep is the same for all alerts; the sound of the alert is a .wav file in the `sounds` folder of the add-on (next to the `globalPlugins` folder). Use **Browse sound folder...** in the settings to open it, and replace a file to change a sound. If a file is missing, a beep is played instead. When several alerts come together, their sounds play one after another. The speech and the sounds are given separately: NVDA cancels a speech when you press a key or when a window takes the focus, so you can hear the sound only. The speech of an alert with a window is given just after the window opens. If a sound is not played, or is played without the speech, look in the NVDA log: with the logging level Debug, each alert adds a line that starts with BT-Batterytics, and a sound that NVDA could not play adds a line about the wave file. The files:
 
 - `lowBattery.wav`
 - `levelDrop.wav`
@@ -280,13 +336,20 @@ The alert methods: speech says, for example, "device name connected" or "device 
 
 ## Background Monitor
 
-When the low battery alert, the connection time tracking or an alert of a device is enabled, the add-on checks battery levels in the background every 5 minutes. While a device has a connect or disconnect alert, the connections are checked more often (every few seconds, see the settings), and the rest is still done every 5 minutes.
+When the low battery alert, the connection time tracking, the recording of detailed readings or an alert of a device is enabled, the add-on checks battery levels in the background every few minutes (5 by default, see the settings). While a device has a connect or disconnect alert, the connections are checked more often (every few seconds, see the settings), and the rest is still done at the slower pace.
+
+The check every few minutes also makes the list of the devices of Windows, which takes most of the time of a scan, and reads the volumes. The report (the hotkey) uses that list again and only reads the battery levels and the connection status again, so it answers quickly. A Classic device that is paired or removed is noticed at once, but a Bluetooth LE device that was just paired can be missing from the report until the next check. The report reads the volume again only when it says the volume (**Show the audio volume of devices**); otherwise it uses the volume that the last check read.
 
 ## Data and Settings
 
-The records are stored in `btBatterytics_usage.json` in the NVDA user configuration folder. To back them up, copy this file. Delete the file (while NVDA is not running) to start over.
+All the data is in the folder `btBatterytics` in the NVDA user configuration folder:
 
-The first time BT-Batterytics runs, it takes over what was saved under the former name: the records are copied from `blueToothBatteryReport_usage.json` (the old file is left as it is) and the settings are taken from the former settings section. Records from before the devices were identified by address move to the address of the device with the same name the first time it is seen.
+- `usage.json` — The records: the cycles of each device and their notes, and what you chose for each device (name, alerts, how the time is counted, charging case, order).
+- `readings` — The detailed readings, a file for each device (see Detailed Readings). It is only there if you turned them on.
+
+To back the data up, copy the folder. To start over, delete the whole folder while NVDA is not running, not only `usage.json`, because the readings files belong to the devices of the records. **Open the data folder** in the settings opens it.
+
+The first time version 2.0 runs, the records file of version 1.0 (`btBatterytics_usage.json`, in the NVDA configuration folder) is moved into the data folder, as `usage.json`. The first time BT-Batterytics runs, it takes over what was saved under the former name: the records are copied from `blueToothBatteryReport_usage.json` (the old file is left as it is) and the settings are taken from the former settings section. Records from before the devices were identified by address move to the address of the device with the same name the first time it is seen.
 
 ## Sound Credits
 

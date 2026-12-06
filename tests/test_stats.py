@@ -119,41 +119,6 @@ def test_every_export_format_holds_all_the_rows(bt, rows, fmt):
 		assert "<table" in text and text.count("<tr>") == 2
 
 
-class _List:
-	def __init__(self, key):
-		self.key = key
-
-	def focusedKey(self):
-		return self.key
-
-
-@pytest.fixture()
-def window(bt, device, monkeypatch):
-	"""A statistics window without a screen: only what moving a row or a list needs."""
-	tracker = bt.usage.UsageTracker()
-	seen = []
-	for key, name in (("A1", "Alpha"), ("B2", "Beta"), ("C3", "Gamma")):
-		seen.append(device(80, key=key, name=name))
-		tracker.update(list(seen), now=1e6, count=False)
-	messages = []
-	monkeypatch.setattr(bt.statswindow, "ui", SimpleNamespace(message=messages.append))
-	beeps = []
-	monkeypatch.setattr(bt.statswindow, "tones", SimpleNamespace(beep=lambda *args: beeps.append(args)))
-	dialog = object.__new__(bt.statswindow.UsageStatsDialog)
-	dialog._deviceSort = dialog._cycleSort = "manual"
-
-	def reload():
-		devices = bt.stats._sort_devices(tracker.get_rows(), dialog._deviceSort)
-		dialog._summaryOrder = [(key, None) for key, history, current in devices]
-		blocks = bt.stats._build_usage_cycle_blocks(devices, dialog._cycleSort)
-		dialog._blocksByKey = {block[0]: block for block in blocks}
-
-	dialog._reload = reload
-	dialog.summaryList = _List(None)
-	dialog.cyclesList = _List(None)
-	reload()
-	return SimpleNamespace(dialog=dialog, tracker=tracker, messages=messages, beeps=beeps)
-
 
 def test_a_device_moves_with_the_manual_sort(bt, window):
 	order = lambda: [key for key, number in window.dialog._summaryOrder]  # noqa: E731
@@ -169,6 +134,51 @@ def test_a_device_moves_with_the_manual_sort(bt, window):
 	window.dialog.cyclesList.key = ("A1", None)
 	window.dialog._moveRow(window.dialog.cyclesList, -1)
 	assert order() == ["A1", "C3", "B2"]
+
+
+class _Key:
+	"""A key event of the statistics lists: the list, the key code and whether Shift is down."""
+
+	def __init__(self, statsList, keyCode, shift=False):
+		self.statsList = statsList
+		self.keyCode = keyCode
+		self.shift = shift
+		self.skipped = False
+
+	def GetEventObject(self):
+		return self.statsList
+
+	def GetKeyCode(self):
+		return self.keyCode
+
+	def ControlDown(self):
+		return True
+
+	def AltDown(self):
+		return False
+
+	def ShiftDown(self):
+		return self.shift
+
+	def HasAnyModifiers(self):
+		return True
+
+	def Skip(self):
+		self.skipped = True
+
+
+def test_control_e_exports_the_current_device_and_control_shift_e_all_the_rows(bt, window, monkeypatch):
+	opened = []
+	dialog = window.dialog
+	dialog._popupExportMenu = lambda statsList, scope=None: opened.append(scope)
+	dialog._onKeyDown(_Key(dialog.summaryList, ord("E")))
+	dialog._onKeyDown(_Key(dialog.summaryList, ord("E"), shift=True))
+	assert opened == ["device", "all"]
+	# choosing a scope in the menu shows the menu again
+	monkeypatch.setattr(bt.statswindow, "wx", SimpleNamespace(CallAfter=lambda function, *args: function(*args)))
+	dialog._exportScope = "device"
+	dialog._chooseExportScope(dialog.summaryList, "selected")
+	assert dialog._exportScope == "selected" and opened[-1] is None
 
 
 def test_nothing_moves_without_the_manual_sort(bt, window):
@@ -208,3 +218,67 @@ def test_the_lists_swap_places_and_the_choice_is_kept(bt, window, monkeypatch):
 	# already first: a beep
 	dialog._moveList(dialog.cyclesList, -1)
 	assert dialog._listsOrder == ["cycles", "summary"] and window.beeps
+
+
+def _a6_rows(bt, device):
+	"""The eight finished cycles of a speaker that is used the same way every time (seconds, from, to)."""
+	tracker = bt.usage.UsageTracker()
+	tracker.update([device(100)], now=1e6, count=False)
+	cycles = [
+		(23690, 100, 10),
+		(18000, 100, 10),
+		(21824, 100, 10),
+		(16309, 100, 20),
+		(16992, 100, 20),
+		(3220, 100, 80),
+		(11856, 100, 50),
+		(23527, 90, 10),
+	]
+	tracker._data["AA"]["history"] = [
+		{"end": float(n), "secs": float(secs), "from": start, "to": end, "pos": -float(n), "elapsed": False}
+		for n, (secs, start, end) in enumerate(cycles, 1)
+	]
+	return tracker, tracker.get_rows()
+
+
+def test_the_full_charge_estimate_counts_each_cycle_by_the_battery_points_it_used(bt, device):
+	tracker, rows = _a6_rows(bt, device)
+	labels = [column[1] for column in bt.stats._summary_columns()]
+	summary = dict(zip(labels, bt.stats._build_usage_summary_rows(rows)[0].text))
+	# 135418 seconds for 580 points: 6 hours 29 minutes (the mean of the eight estimates would be 6 hours 18)
+	assert summary["Full charge (est.)"] == "6 hr 29 min"
+	assert bt.stats._average_full_charge_seconds(rows[0][1]) == pytest.approx(135418 * 100 / 580)
+
+
+def test_the_trend_counts_each_cycle_by_the_battery_points_it_used(bt):
+	lives = [10.0, 10.0, 10.0, 10.0, 15.0, 10.0, 10.0]
+	# the latest cycle that is 50 percent longer used 10 points only, the two others 90
+	weights = [90, 90, 90, 90, 10, 90, 90]
+	assert bt.stats._describe_trend(lives) == "17% longer"
+	assert bt.stats._describe_trend(lives, weights) == "stable"
+
+
+def test_the_cycle_in_progress_needs_twenty_battery_points_for_an_estimate(bt, device):
+	tracker = bt.usage.UsageTracker()
+	tracker.update([device(100)], now=1e6, count=False)
+	entry = tracker._data["AA"]
+
+	def current_row(secs, lowest):
+		entry.update({"active": float(secs), "min_level": lowest, "level": lowest})
+		rows = tracker.get_rows()
+		labels = [column[1] for column in bt.stats._cycle_columns() if column[0] != "state"]
+		cycle = dict(zip(labels, bt.stats._build_usage_cycle_blocks(rows)[0][1].text))
+		summary = dict(zip([column[1] for column in bt.stats._summary_columns()], bt.stats._build_usage_summary_rows(rows)[0].text))
+		return cycle, summary
+
+	# one step of 10 points in 2 minutes 48 seconds: no speed, no estimate
+	cycle, summary = current_row(168, 90)
+	assert cycle["Drain rate"] == "" and cycle["Full charge (est.)"] == ""
+	assert summary["Left now (est.)"] == "" and summary["Drain rate"] == ""
+	# two steps
+	cycle, summary = current_row(1000, 80)
+	assert cycle["Drain rate"] == "72.0%/hr" and cycle["Full charge (est.)"] == "1 hr 23 min"
+	assert summary["Drain rate"] == "72.0%/hr"
+	# a finished cycle needs only 10 points
+	entry["history"] = [{"end": 1.0, "secs": 3600.0, "from": 100, "to": 90, "pos": 0.0, "elapsed": False}]
+	assert bt.stats._build_usage_cycle_blocks(tracker.get_rows())[0][2][0].text[4] == "10.0%/hr"

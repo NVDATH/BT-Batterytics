@@ -15,20 +15,23 @@ import config
 import globalVars
 
 from .bluetooth import CONNECTION_CONNECTED, CONNECTION_DISCONNECTED
+from .readings import USAGE_FILE_NAME, ReadingsLog, data_dir
 
 
 log = logHandler.log
 
 
-# Usage tracking (connected time between two recharges)
-_USAGE_FILE_NAME = "btBatterytics_usage.json"
+# Usage tracking (connected time between two recharges). The records are in the data folder of the add-on.
+# Before the data folder existed, the file was in the NVDA configuration folder under this name: it is moved.
+_OLD_USAGE_FILE_NAME = "btBatterytics_usage.json"
 # The names used before the add-on was renamed: the data and the settings under them are taken over.
 _LEGACY_USAGE_FILE_NAME = "blueToothBatteryReport_usage.json"
 # Gaps between two observations longer than this are not counted (PC asleep, NVDA closed, ...)
 _USAGE_MAX_GAP_SECONDS = 15 * 60
 # The device counts as recharged when its battery is at least this many points above the
 # lowest level seen in the current cycle (works for devices that never reach 100%)
-_USAGE_RECHARGE_RISE = 15
+# 22 and not less: some devices report a jump of 20 points that comes back, which is not a recharge.
+_USAGE_RECHARGE_RISE = 22
 # A finished cycle shorter than this is not stored as "last cycle" (e.g. steps seen while charging)
 _USAGE_MIN_CYCLE_SECONDS = 30 * 60
 
@@ -109,21 +112,37 @@ class UsageTracker:
 	def __init__(self):
 		UsageTracker.current = self
 		self._lock = threading.Lock()
-		self._path = os.path.join(globalVars.appArgs.configPath, _USAGE_FILE_NAME)
+		self._path = os.path.join(data_dir(), USAGE_FILE_NAME)
+		self.readings = ReadingsLog()
 		self._take_over_legacy_file()
 		self._data: dict[str, dict] = self._load()
+		self.readings.set_files(
+			{key: entry["readings_file"] for key, entry in self._data.items() if entry.get("readings_file")},
+		)
 		# Connection status (sort rank) of every device in the latest scan, for the order of the statistics.
 		self._ranks: dict[str, int] = {}
 		self.prune_history()
 
 	def _take_over_legacy_file(self) -> None:
-		"""Copy, once, the data saved under the former name of the add-on. The old file is left as it is."""
-		legacy_path = os.path.join(os.path.dirname(self._path), _LEGACY_USAGE_FILE_NAME)
-		if not os.path.exists(self._path) and os.path.exists(legacy_path):
-			try:
+		"""Bring the records to the data folder, once, when the file is not there yet.
+
+		The file of the versions before the data folder is moved. The file saved under the former name of the
+		add-on is copied, and the old file is left as it is.
+		"""
+		if os.path.exists(self._path):
+			return
+		config_folder = globalVars.appArgs.configPath
+		old_path = os.path.join(config_folder, _OLD_USAGE_FILE_NAME)
+		legacy_path = os.path.join(config_folder, _LEGACY_USAGE_FILE_NAME)
+		try:
+			if os.path.exists(old_path):
+				os.makedirs(os.path.dirname(self._path), exist_ok=True)
+				shutil.move(old_path, self._path)
+			elif os.path.exists(legacy_path):
+				os.makedirs(os.path.dirname(self._path), exist_ok=True)
 				shutil.copy2(legacy_path, self._path)
-			except OSError:
-				log.exception("BT-Batterytics: could not take over the data saved under the former name")
+		except OSError:
+			log.exception("BT-Batterytics: could not bring the saved data to the data folder")
 
 	@staticmethod
 	def _optional_number(value, cast):
@@ -172,6 +191,10 @@ class UsageTracker:
 										"to": self._optional_number(record.get("to"), int),
 										"pos": self._optional_number(record.get("pos"), float),
 										"elapsed": bool(record.get("elapsed", False)),
+										"note": str(record.get("note") or ""),
+										"vol": self._optional_number(record.get("vol"), int),
+										"vol_min": self._optional_number(record.get("vol_min"), int),
+										"vol_max": self._optional_number(record.get("vol_max"), int),
 									},
 								)
 						if not history and entry.get("last") is not None:
@@ -199,6 +222,10 @@ class UsageTracker:
 							"connect_alert": bool(entry.get("connect_alert", False)),
 							"disconnect_alert": bool(entry.get("disconnect_alert", False)),
 							"active": float(entry.get("active") or 0.0),
+							"vol_sum": float(entry.get("vol_sum") or 0.0),
+							"vol_secs": float(entry.get("vol_secs") or 0.0),
+							"vol_min": self._optional_number(entry.get("vol_min"), int),
+							"vol_max": self._optional_number(entry.get("vol_max"), int),
 							"level": self._optional_number(entry.get("level"), int),
 							"min_level": self._optional_number(entry.get("min_level"), int),
 							"start_level": self._optional_number(entry.get("start_level"), int),
@@ -209,6 +236,10 @@ class UsageTracker:
 							"order": self._optional_number(entry.get("order"), float),
 							"elapsed": bool(entry.get("elapsed", False)),
 							"last_obs": self._optional_number(entry.get("last_obs"), float),
+							"pending_min": self._optional_number(entry.get("pending_min"), int),
+							"pending_at": self._optional_number(entry.get("pending_at"), float),
+							"note": str(entry.get("note") or ""),
+							"readings_file": str(entry.get("readings_file") or "") or None,
 							"charge_at": min(
 								max(self._optional_number(entry.get("charge_at"), int) or 0, 0),
 								95,
@@ -224,6 +255,7 @@ class UsageTracker:
 	def _save(self):
 		tmp_path = self._path + ".tmp"
 		try:
+			os.makedirs(os.path.dirname(self._path), exist_ok=True)
 			with open(tmp_path, "w", encoding="utf-8") as f:
 				json.dump(self._data, f, ensure_ascii=False, indent=1)
 			os.replace(tmp_path, self._path)
@@ -234,6 +266,54 @@ class UsageTracker:
 		"""The manual position of a device that is seen for the first time: before all the others."""
 		orders = [entry["order"] for entry in self._data.values() if entry.get("order") is not None]
 		return min(orders) - 1 if orders else 0.0
+
+	@staticmethod
+	def _lowest_level(entry: dict, battery: int, now: float) -> float | None:
+		"""Take a reading of the battery level into account for the lowest level of the cycle.
+
+		The level that Bluetooth devices report can dip for a moment and come back, for example 70, 60, 70.
+		A level below the lowest one counts when it is read twice in a row (the lowest level is then the higher
+		of the two), or when the device is recharged right after it. Returns the time at which the lowest
+		level was first seen going down, or None if it did not go down.
+		"""
+		if battery >= entry["min_level"]:
+			entry["pending_min"] = entry["pending_at"] = None
+			return None
+		if entry["pending_min"] is None:
+			entry["pending_min"], entry["pending_at"] = battery, now
+			return None
+		confirmed = max(entry["pending_min"], battery)
+		lowered_at = entry["pending_at"]
+		entry["min_level"] = confirmed
+		if battery < confirmed:
+			entry["pending_min"], entry["pending_at"] = battery, now
+		else:
+			entry["pending_min"] = entry["pending_at"] = None
+		return lowered_at
+
+	@staticmethod
+	def _volume_known(entry: dict) -> bool:
+		"""Whether the volume is known for at least half of the time that is counted in the cycle in progress.
+
+		If not (for example the cycle began before the volume was recorded, or the device has no audio output),
+		a figure from a short part of the cycle is misleading.
+		"""
+		seconds = entry.get("vol_secs", 0.0)
+		return seconds > 0 and seconds >= entry["active"] / 2
+
+	@classmethod
+	def _average_volume(cls, entry: dict) -> int | None:
+		"""The average volume (percent) of the cycle in progress, over the time that is counted."""
+		if not cls._volume_known(entry):
+			return None
+		return round(entry.get("vol_sum", 0.0) / entry["vol_secs"])
+
+	@classmethod
+	def _volume_range(cls, entry: dict) -> tuple[int | None, int | None]:
+		"""The lowest and the highest volume read in the cycle in progress while the device was not muted."""
+		if not cls._volume_known(entry):
+			return None, None
+		return entry.get("vol_min"), entry.get("vol_max")
 
 	def _entry_for(self, device):
 		"""The entry of a device, or None. Data of the first versions, keyed by name, moves to the key."""
@@ -273,6 +353,8 @@ class UsageTracker:
 		"""
 		now = time.time() if now is None else now
 		changed = False
+		# The devices recharged in this scan, for the detailed readings.
+		events: dict[str, str] = {}
 		with self._lock:
 			for device in results:
 				battery = device.battery
@@ -302,6 +384,9 @@ class UsageTracker:
 							"elapsed": False,
 							"last_obs": None,
 							"charge_at": 0,
+							"note": "",
+							"pending_min": None,
+							"pending_at": None,
 						}
 						changed = True
 					continue
@@ -351,6 +436,9 @@ class UsageTracker:
 						"elapsed": False,
 						"last_obs": now,
 						"charge_at": 0,
+						"note": "",
+						"pending_min": None,
+						"pending_at": None,
 					}
 					changed = True
 					continue
@@ -365,8 +453,14 @@ class UsageTracker:
 					entry["min_level"] = entry["start_level"] = battery
 				if entry["level"] is None:
 					entry["level"] = battery
-				if battery >= entry["min_level"] + _USAGE_RECHARGE_RISE:
+				lowest = entry["min_level"]
+				if entry["pending_min"] is not None:
+					# A reading below the lowest level that is not confirmed yet: it counts for the recharge.
+					lowest = min(lowest, entry["pending_min"])
+				if battery >= lowest + _USAGE_RECHARGE_RISE:
+					entry["min_level"] = lowest
 					# Clearly higher than the lowest level of this cycle: the device was recharged.
+					events[device.key] = "recharge"
 					recharged_at = now
 					if entry["elapsed"] and entry["last_obs"] is not None:
 						# The device was away between two readings: the recharge was somewhere in between.
@@ -383,27 +477,44 @@ class UsageTracker:
 							{
 								"end": recharged_at,
 								"elapsed": entry["elapsed"],
+								"note": entry["note"],
 								"pos": min((record["pos"] for record in entry["history"]), default=1.0) - 1,
 								"secs": entry["active"],
 								"from": entry["start_level"],
 								"to": entry["min_level"],
+								"vol": self._average_volume(entry),
+								"vol_min": self._volume_range(entry)[0],
+								"vol_max": self._volume_range(entry)[1],
 							},
 						)
 						changed = True
 					entry["active"] = 0.0
+					entry["vol_sum"] = entry["vol_secs"] = 0.0
+					entry["vol_min"] = entry["vol_max"] = None
 					entry["cycle_start"] = recharged_at
+					entry["note"] = ""
 					entry["min_level"] = entry["start_level"] = battery
+					entry["pending_min"] = entry["pending_at"] = None
 				else:
-					if entry["elapsed"]:
-						if battery < entry["min_level"]:
-							# The level is only known when it is read, and Windows can show an old one for a
-							# device that is away. So the cycle lasted at least until the level was seen dropping.
-							if entry["cycle_start"] is None:
-								entry["cycle_start"] = now
-							entry["active"] = max(entry["active"], now - entry["cycle_start"])
-					elif battery <= entry["level"]:
+					if not entry["elapsed"] and battery <= entry["level"]:
 						entry["active"] += delta
-					entry["min_level"] = min(entry["min_level"], battery)
+						if device.volume is not None:
+							# The loudness of the time that is counted, for the average volume of the cycle.
+							# A muted device counts as 0.
+							entry["vol_sum"] = entry.get("vol_sum", 0.0) + (0 if device.muted else device.volume) * delta
+							entry["vol_secs"] = entry.get("vol_secs", 0.0) + delta
+							if not device.muted:
+								# The lowest and the highest volume while it was audible (muted time is left out).
+								low, high = entry.get("vol_min"), entry.get("vol_max")
+								entry["vol_min"] = device.volume if low is None else min(low, device.volume)
+								entry["vol_max"] = device.volume if high is None else max(high, device.volume)
+					lowered_at = self._lowest_level(entry, battery, now)
+					if entry["elapsed"] and lowered_at is not None:
+						# The level is only known when it is read, and Windows can show an old one for a
+						# device that is away. So the cycle lasted at least until the level was seen dropping.
+						if entry["cycle_start"] is None:
+							entry["cycle_start"] = now
+						entry["active"] = max(entry["active"], lowered_at - entry["cycle_start"])
 				if connection_secs is not None:
 					# Windows knows the current connection lasted at least this long, so the total
 					# of this cycle cannot be smaller (unless a recharge just started a new cycle).
@@ -416,6 +527,27 @@ class UsageTracker:
 					changed = True
 			if self._prune_locked(now):
 				changed = True
+			if changed:
+				self._save()
+			# Devices that are not measured, or that have no record yet (a disconnected device never seen before),
+			# have no detailed readings.
+			skipped = {key for key, entry in self._data.items() if entry["ignored"]}
+			skipped |= {device.key for device in results if device.key not in self._data}
+			names = {device.key: self._data[device.key]["alias"] or device.name for device in results if device.key in self._data}
+		# The detailed readings, when the setting is on (outside the lock). The files are named after the devices.
+		files = self.readings.record(results, now, events, skipped, names)
+		if files:
+			self._remember_readings_files(files)
+
+	def _remember_readings_files(self, files: dict[str, str]) -> None:
+		"""Save which readings file belongs to which device, so that the file is found again after a restart."""
+		with self._lock:
+			changed = False
+			for key, filename in files.items():
+				entry = self._data.get(key)
+				if entry is not None and entry.get("readings_file") != filename:
+					entry["readings_file"] = filename
+					changed = True
 			if changed:
 				self._save()
 
@@ -460,6 +592,10 @@ class UsageTracker:
 						"order": entry["order"],
 						"elapsed": entry["elapsed"],
 						"charge_at": entry["charge_at"],
+						"note": entry["note"],
+						"vol": self._average_volume(entry),
+						"vol_min": self._volume_range(entry)[0],
+						"vol_max": self._volume_range(entry)[1],
 						**{
 							name: (list(value) if isinstance(value, list) else value)
 							for name, value in entry.items()
@@ -631,9 +767,12 @@ class UsageTracker:
 			if entry is None:
 				return
 			entry["active"] = 0.0
+			entry["vol_sum"] = entry["vol_secs"] = 0.0
+			entry["vol_min"] = entry["vol_max"] = None
 			entry["cycle_start"] = time.time()
 			if entry["level"] is not None:
 				entry["min_level"] = entry["start_level"] = entry["level"]
+				entry["pending_min"] = entry["pending_at"] = None
 			self._save()
 
 	def set_elapsed(self, key: str, elapsed: bool) -> None:
@@ -650,8 +789,11 @@ class UsageTracker:
 			entry["cycle_start"] = time.time()
 			entry["last_seen"] = None
 			entry["last_obs"] = None
+			entry["vol_sum"] = entry["vol_secs"] = 0.0
+			entry["vol_min"] = entry["vol_max"] = None
 			if entry["level"] is not None:
 				entry["min_level"] = entry["start_level"] = entry["level"]
+				entry["pending_min"] = entry["pending_at"] = None
 			self._save()
 
 	def set_charge_at(self, key: str, level: int) -> None:
@@ -702,12 +844,39 @@ class UsageTracker:
 					entry["history"][number - 1]["pos"] = float(position)
 			self._save()
 
+	def set_cycle_orders(self, orders) -> None:
+		"""The manual order of the finished cycles of several devices: {device key: cycle numbers}."""
+		with self._lock:
+			for key, numbers in orders.items():
+				entry = self._data.get(key)
+				if entry is None:
+					continue
+				for position, number in enumerate(numbers):
+					if 1 <= number <= len(entry["history"]):
+						entry["history"][number - 1]["pos"] = float(position)
+			self._save()
+
+	def set_note(self, key: str, number: int | None, note: str) -> None:
+		"""The note of a cycle of a device. The number is the cycle number shown, None for the cycle in progress."""
+		with self._lock:
+			entry = self._data.get(key)
+			if entry is None:
+				return
+			if number is None:
+				entry["note"] = note
+			elif 1 <= number <= len(entry["history"]):
+				entry["history"][number - 1]["note"] = note
+			else:
+				return
+			self._save()
+
 	def delete_device(self, key: str) -> None:
 		"""Delete everything recorded about a device."""
 		with self._lock:
 			self._ranks.pop(key, None)
 			if self._data.pop(key, None) is not None:
 				self._save()
+		self.readings.delete(key)
 
 	def get_info(self, key: str) -> tuple[float | None, float | None]:
 		"""Return (last_finished_cycle_seconds, current_cycle_seconds) for a device."""

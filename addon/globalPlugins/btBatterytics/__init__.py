@@ -38,11 +38,16 @@ addonHandler.initTranslation()
 
 log = logHandler.log
 
+# NVDA plays one wave file at a time and stops the one that is playing when another starts: the sounds of the
+# alerts wait for each other.
+_sound_lock = threading.Lock()
+
 
 SCRIPT_CATEGORY = _("BT-Batterytics")
 
-# Low battery monitor interval: 5 minutes
-_MONITOR_INTERVAL_MS = 5 * 60 * 1000
+def _monitor_interval_ms() -> int:
+	"""How often the battery levels are checked in the background: the interval of the settings."""
+	return config.conf["btBatterytics"]["monitorMinutes"] * 60 * 1000
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
@@ -87,7 +92,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		super().terminate()
 
 	def _start_monitor(self):
-		self._monitor_timer = wx.CallLater(_MONITOR_INTERVAL_MS, self._monitor_tick)
+		self._monitor_timer = wx.CallLater(_monitor_interval_ms(), self._monitor_tick)
 
 	def _stop_monitor(self):
 		if self._monitor_timer is not None:
@@ -106,11 +111,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"disconnect_alert",
 		)
 		# Connections are checked often, the rest only every few minutes.
-		interval = conf["connectionCheckSeconds"] * 1000 if watch_connections else _MONITOR_INTERVAL_MS
+		interval = conf["connectionCheckSeconds"] * 1000 if watch_connections else _monitor_interval_ms()
 		self._monitor_timer = wx.CallLater(interval, self._monitor_tick)
 		if (
 			conf["enableLowBatteryAlert"]
 			or conf["enableUsageTracking"]
+			or conf["recordReadings"]
 			or watch_connections
 			or tracker.has_alert_flag("drop_alert")
 			or tracker.has_own_low_alert()
@@ -119,8 +125,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			threading.Thread(target=self._monitor_scan, daemon=True).start()
 
 	def _monitor_scan(self):
+		interval = _monitor_interval_ms() / 1000
+		# The checks of the connections (every few seconds) need neither the volume nor a new list of the devices of
+		# Windows: only the check that is done every few minutes does. The others use what was read last.
+		slow_due = time.monotonic() - self._last_slow_check >= interval - 1
+		age = 0.0 if slow_due else interval
 		try:
-			results = collect_bluetooth_battery()
+			results = collect_bluetooth_battery(volume_max_age=age, nodes_max_age=age)
 		except Exception:
 			log.exception("BT-Batterytics: background monitor scan failed")
 			return
@@ -129,7 +140,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		conf = config.conf["btBatterytics"]
 		alerts = {event: [] for event in _SOUND_FILES}
 		self._find_connection_changes(results, alerts)
-		if time.monotonic() - self._last_slow_check >= _MONITOR_INTERVAL_MS / 1000 - 1:
+		if slow_due:
 			self._last_slow_check = time.monotonic()
 			self._usage_tracker.update(results, count=conf["enableUsageTracking"])
 			# Devices without a level of their own use the default: none if the low battery alert is off.
@@ -292,8 +303,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _show_alerts(self, alerts):
 		"""Give the alerts (on the main thread): the alert methods, then the dialog of the low batteries."""
-		self._notify(alerts)
 		warnings = alerts["low_battery"] + alerts["case"]
+		# A window takes the focus, and NVDA cancels the speech that is being spoken when the focus changes.
+		self._notify(alerts, delayed=bool(warnings))
 		if warnings:
 			gui.messageBox(
 				"\n".join(warnings),
@@ -302,12 +314,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				wx.OK | wx.ICON_WARNING,
 			)
 
-	def _notify(self, alerts):
+	def _notify(self, alerts, delayed=False):
 		"""Give the alerts by every method the user checked: speech, a double beep, the sound of each alert."""
 		conf = config.conf["btBatterytics"]
 		events = [event for event in _SOUND_FILES if alerts[event]]
 		if conf["alertSpeech"]:
-			ui.message("; ".join(text for event in events for text in alerts[event]))
+			text = "; ".join(text for event in events for text in alerts[event])
+			log.debug(f"BT-Batterytics: speaking the alert{' (after the window)' if delayed else ''}: {text}")
+			# After a window opens, a message that is not delayed is cancelled by the change of the focus.
+			(ui.delayedMessage if delayed else ui.message)(text)
 		if conf["alertBeep"]:
 			self._play_double_beep()
 		if conf["alertCustomSound"]:
@@ -317,8 +332,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _play_sounds(self, events):
 		"""Play the sounds of the alerts one after another. Runs in a background thread."""
-		for event in events:
-			self._play_sound(event)
+		with _sound_lock:
+			for event in events:
+				log.warning(f"BT-Batterytics: playing the sound of the alert {event}")
+				self._play_sound(event)
 
 	def _play_double_beep(self):
 		tones.beep(880, 70)
@@ -375,6 +392,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			else:
 				base = _("{name} battery {battery}%").format(name=name, battery=device.battery)
 
+			if conf["reportVolume"] and device.volume is not None:
+				if device.muted:
+					# Translators: appended to a device line when its audio output is muted, e.g. 'Rose battery 85%, volume muted'
+					base = _("{device_info}, volume muted").format(device_info=base)
+				else:
+					# Translators: appended to a device line, e.g. 'Rose battery 85%, volume 40%'
+					base = _("{device_info}, volume {volume}%").format(device_info=base, volume=device.volume)
+
 			# Append duration for connected devices when requested.
 			# Sanity-check: only show if elapsed is positive and less than 7 days,
 			# to guard against stale or reset Registry values.
@@ -421,8 +446,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _handle_scan_action(self, repeat_count: int):
 		"""Background thread: collect data and speak or copy."""
+		conf = config.conf["btBatterytics"]
+		# The volume is read again only if the report says it: else the volume that the last check read is good enough.
+		volume_age = 0.0 if conf["reportVolume"] else _monitor_interval_ms() / 1000
 		try:
-			results = collect_bluetooth_battery()
+			# The list of the devices of Windows is made again every few minutes by the checks: the report only
+			# reads the battery levels and the connection status again, which is quick.
+			results = collect_bluetooth_battery(volume_max_age=volume_age, nodes_max_age=_monitor_interval_ms() / 1000)
 		except Exception:
 			log.exception("BT-Batterytics: battery detection failed")
 			wx.CallAfter(ui.message, _("Bluetooth battery detection failed."))
@@ -430,7 +460,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 		self._usage_tracker.note_status(results)
 		if results:
-			self._usage_tracker.update(results, count=config.conf["btBatterytics"]["enableUsageTracking"])
+			self._usage_tracker.update(results, count=conf["enableUsageTracking"])
 			self._queue_case_questions()
 
 		allowed_ranks = self._build_allowed_ranks()

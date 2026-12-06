@@ -112,6 +112,48 @@ def bt(tmp_path):
 	)
 
 
+class _List:
+	"""A list of the statistics window that only knows its current row."""
+
+	def __init__(self, key):
+		self.key = key
+
+	def focusedKey(self):
+		return self.key
+
+
+@pytest.fixture()
+def window(bt, device, monkeypatch):
+	"""A statistics window without a screen: only what moving a row or a list needs."""
+	tracker = bt.usage.UsageTracker()
+	seen = []
+	for key, name in (("A1", "Alpha"), ("B2", "Beta"), ("C3", "Gamma")):
+		seen.append(device(80, key=key, name=name))
+		tracker.update(list(seen), now=1e6, count=False)
+	messages = []
+	monkeypatch.setattr(bt.statswindow, "ui", SimpleNamespace(message=messages.append))
+	beeps = []
+	monkeypatch.setattr(bt.statswindow, "tones", SimpleNamespace(beep=lambda *args: beeps.append(args)))
+	dialog = object.__new__(bt.statswindow.UsageStatsDialog)
+	dialog._deviceSort = dialog._cycleSort = "manual"
+
+	def reload():
+		devices = bt.stats._sort_devices(tracker.get_rows(), dialog._deviceSort)
+		dialog._summaryOrder = [(key, None) for key, history, current in devices]
+		blocks = bt.stats._build_usage_cycle_blocks(devices, dialog._cycleSort)
+		dialog._blocksByKey = {block[0]: block for block in blocks}
+		dialog._cycleRowsByKey = {row.key: row for block in blocks for row in (block[1], *block[2])}
+		dialog._cycleTextColumns = [(column[0], column[1]) for column in bt.stats._cycle_columns() if column[0] != "state"]
+		dialog._deviceInfo = {key: current for key, history, current in devices}
+		dialog._deviceNames = {key: current["name"] for key, history, current in devices}
+
+	dialog._reload = reload
+	dialog.summaryList = _List(None)
+	dialog.cyclesList = _List(None)
+	reload()
+	return SimpleNamespace(dialog=dialog, tracker=tracker, messages=messages, beeps=beeps)
+
+
 @pytest.fixture()
 def device(bt):
 	"""A function that makes a device as the scan of the Bluetooth devices gives it."""

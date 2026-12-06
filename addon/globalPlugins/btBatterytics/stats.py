@@ -13,7 +13,14 @@ import addonHandler
 import config
 
 from .bluetooth import CONNECTION_CONNECTED, CONNECTION_DISCONNECTED, CONNECTION_UNKNOWN
-from .usage import _CASE_COLUMNS, _case_capacity, _case_left
+from .usage import (
+	_CASE_COLUMNS,
+	_USAGE_MAX_GAP_SECONDS,
+	_USAGE_MIN_CYCLE_SECONDS,
+	_USAGE_RECHARGE_RISE,
+	_case_capacity,
+	_case_left,
+)
 
 addonHandler.initTranslation()
 
@@ -42,10 +49,20 @@ def _format_duration(seconds: float) -> str:
 
 # Cycles that used fewer battery points than this are too coarse for runtime estimates
 _STATS_MIN_DROP = 10
+# The cycle in progress has just started: one step of the reported level is too coarse to give a speed, so it
+# needs more battery points than a finished cycle.
+_STATS_MIN_DROP_NOW = 20
 # The latest cycles compared with the earlier ones for the trend
 _STATS_TREND_RECENT = 3
 # A change smaller than this (fraction) is reported as "stable"
 _STATS_STABLE_RANGE = 0.05
+
+
+def _format_volume(volume: int | None) -> str:
+	if volume is None:
+		return ""
+	# Translators: an audio volume in percent, for example '45%'
+	return _("{volume}%").format(volume=volume)
 
 
 def _format_battery_range(start: int | None, end: int | None) -> str:
@@ -79,7 +96,13 @@ def _charge_span(current: dict) -> int:
 	return 100 - current["charge_at"]
 
 
-def _full_charge_seconds(secs: float, start: int | None, end: int | None, span: int = 100) -> float | None:
+def _full_charge_seconds(
+	secs: float,
+	start: int | None,
+	end: int | None,
+	span: int = 100,
+	min_drop: int = _STATS_MIN_DROP,
+) -> float | None:
 	"""Estimated runtime on a full charge, from the battery points used during `secs` seconds.
 
 	With a span smaller than 100, it is the runtime from a full battery down to the usual recharge level.
@@ -87,23 +110,38 @@ def _full_charge_seconds(secs: float, start: int | None, end: int | None, span: 
 	if start is None or end is None or secs <= 0:
 		return None
 	drop = start - end
-	if drop < _STATS_MIN_DROP:
+	if drop < min_drop:
 		return None
 	return secs * span / drop
 
 
-def _format_full_charge(secs: float, start: int | None, end: int | None, span: int = 100) -> str:
-	life = _full_charge_seconds(secs, start, end, span)
+def _format_full_charge(
+	secs: float,
+	start: int | None,
+	end: int | None,
+	span: int = 100,
+	min_drop: int = _STATS_MIN_DROP,
+) -> str:
+	life = _full_charge_seconds(secs, start, end, span, min_drop)
 	return _format_duration(life) if life is not None else ""
 
 
-def _describe_trend(lives: list[float]) -> str:
-	"""Compare the latest cycles with the earlier ones (full-charge runtimes, oldest first)."""
+def _weighted_mean(values: list[float], weights: list[float]) -> float:
+	"""The mean of the values, each one counting as much as its weight."""
+	return sum(value * weight for value, weight in zip(values, weights)) / sum(weights)
+
+
+def _describe_trend(lives: list[float], weights: list[float] | None = None) -> str:
+	"""Compare the latest cycles with the earlier ones (full-charge runtimes, oldest first).
+
+	Each cycle counts as much as its weight, for example the battery points it used: a short cycle is less reliable.
+	"""
 	if len(lives) <= _STATS_TREND_RECENT:
 		return ""
-	recent = lives[-_STATS_TREND_RECENT:]
-	earlier = lives[:-_STATS_TREND_RECENT]
-	change = (sum(recent) / len(recent)) / (sum(earlier) / len(earlier)) - 1
+	weights = weights or [1.0] * len(lives)
+	recent = _weighted_mean(lives[-_STATS_TREND_RECENT:], weights[-_STATS_TREND_RECENT:])
+	earlier = _weighted_mean(lives[:-_STATS_TREND_RECENT], weights[:-_STATS_TREND_RECENT])
+	change = recent / earlier - 1
 	if abs(change) < _STATS_STABLE_RANGE:
 		# Translators: battery life trend, recent cycles are about as long as earlier ones
 		return _("stable")
@@ -115,9 +153,14 @@ def _describe_trend(lives: list[float]) -> str:
 	return _("{percent}% longer").format(percent=percent)
 
 
-def _cycle_drain_rate(secs: float, start: int | None, end: int | None) -> float | None:
+def _cycle_drain_rate(
+	secs: float,
+	start: int | None,
+	end: int | None,
+	min_drop: int = _STATS_MIN_DROP,
+) -> float | None:
 	"""Battery points used per hour during a cycle, or None if too little battery was used to tell."""
-	if _full_charge_seconds(secs, start, end) is None:
+	if _full_charge_seconds(secs, start, end, 100, min_drop) is None:
 		return None
 	return (start - end) * 3600 / secs
 
@@ -132,7 +175,14 @@ def _usable_records(history: list[dict], current: dict) -> list[tuple[float, int
 		for r in history
 		if _full_charge_seconds(r["secs"], r["from"], r["to"]) is not None
 	]
-	if not records and _full_charge_seconds(current["secs"], current["from"], current["to"]) is not None:
+	current_life = _full_charge_seconds(
+		current["secs"],
+		current["from"],
+		current["to"],
+		100,
+		_STATS_MIN_DROP_NOW,
+	)
+	if not records and current_life is not None:
 		records = [(current["secs"], current["from"] - current["to"])]
 	return records
 
@@ -220,12 +270,14 @@ def _format_count(value) -> str:
 
 def _average_full_charge_seconds(history: list[dict]) -> float | None:
 	"""The average estimated runtime on a full charge of the finished cycles, None if there is no estimate."""
-	runtimes = [
-		runtime
-		for runtime in (_full_charge_seconds(r["secs"], r["from"], r["to"]) for r in history)
-		if runtime is not None
+	pairs = [
+		(runtime, r["from"] - r["to"])
+		for r in history
+		if (runtime := _full_charge_seconds(r["secs"], r["from"], r["to"])) is not None
 	]
-	return sum(runtimes) / len(runtimes) if runtimes else None
+	runtimes = [runtime for runtime, used in pairs]
+	weights = [used for runtime, used in pairs]
+	return _weighted_mean(runtimes, weights) if pairs else None
 
 
 def _time_left_seconds(history: list[dict], current: dict) -> float | None:
@@ -295,7 +347,7 @@ class _StatsRow(NamedTuple):
 # The columns that cannot be hidden.
 _REQUIRED_COLUMNS = ("device", "cycle")
 # Columns that are not shown until the user turns on what they are about (the charging case).
-_DEFAULT_HIDDEN_COLUMNS = _CASE_COLUMNS + ("basis",)
+_DEFAULT_HIDDEN_COLUMNS = _CASE_COLUMNS + ("basis", "note")
 
 
 def _summary_columns():
@@ -311,6 +363,8 @@ def _summary_columns():
 		("longest", _("Longest"), 100),
 		("full_charge", _("Full charge (est.)"), 130),
 		("drain", _("Drain rate"), 100),
+		# Translators: column header of the summary list: the average volume of the audio output of the device
+		("volume", _("Volume (avg)"), 100),
 		("recharged_every", _("Recharged every"), 130),
 		("last_recharge", _("Last recharge"), 150),
 		("trend", _("Trend"), 110),
@@ -331,9 +385,13 @@ def _cycle_columns():
 		("battery", _("Battery"), 140),
 		("drain", _("Drain rate"), 100),
 		("full_charge", _("Full charge (est.)"), 130),
+		# Translators: column header of the cycle list: the average volume of the audio output of the device
+		("volume", _("Volume (avg)"), 100),
 		("ended", _("Ended"), 150),
 		# Translators: column header of the cycle list: how the time of the cycle was counted
 		("basis", _("Time counted"), 120),
+		# Translators: column header of the cycle list: the note that the user wrote for the cycle
+		("note", _("Note"), 240),
 	)
 
 
@@ -363,6 +421,8 @@ def _summary_detail_headers():
 		_("Case left (charges)"),
 		# Translators: extra column header of the exports with detailed values
 		_("Recharge level (%)"),
+		# Translators: extra column header of the exports with detailed values
+		_("Average volume (%)"),
 	)
 
 
@@ -379,6 +439,10 @@ def _cycle_detail_headers():
 		_("Full charge estimate (s)"),
 		_("Ended (ISO 8601)"),
 		_("Drain rate (points/hour)"),
+		# Translators: extra column headers of the exports with detailed values
+		_("Average volume (%)"),
+		_("Lowest volume (%)"),
+		_("Highest volume (%)"),
 	)
 
 
@@ -420,10 +484,20 @@ def _build_usage_cycle_blocks(devices, cycle_order="newest"):
 				_("current"),
 				_format_duration(current["secs"]),
 				_format_battery_range(current["from"], current["to"]),
-				_format_drain_rate(_cycle_drain_rate(current["secs"], current["from"], current["to"])),
-				_format_full_charge(current["secs"], current["from"], current["to"], span),
+				_format_drain_rate(
+					_cycle_drain_rate(current["secs"], current["from"], current["to"], _STATS_MIN_DROP_NOW),
+				),
+				_format_full_charge(
+					current["secs"],
+					current["from"],
+					current["to"],
+					span,
+					_STATS_MIN_DROP_NOW,
+				),
+				_format_volume(current["vol"]),
 				"",
 				_describe_basis(current["elapsed"]),
+				current["note"],
 			),
 			who
 			+ (
@@ -431,9 +505,22 @@ def _build_usage_cycle_blocks(devices, cycle_order="newest"):
 				current["from"],
 				current["to"],
 				used,
-				_whole(_full_charge_seconds(current["secs"], current["from"], current["to"], span)),
+				_whole(
+					_full_charge_seconds(
+						current["secs"],
+						current["from"],
+						current["to"],
+						span,
+						_STATS_MIN_DROP_NOW,
+					),
+				),
 				None,
-				_rounded(_cycle_drain_rate(current["secs"], current["from"], current["to"])),
+				_rounded(
+					_cycle_drain_rate(current["secs"], current["from"], current["to"], _STATS_MIN_DROP_NOW),
+				),
+				current["vol"],
+				current["vol_min"],
+				current["vol_max"],
 			),
 		)
 		finished_rows = []
@@ -451,8 +538,10 @@ def _build_usage_cycle_blocks(devices, cycle_order="newest"):
 						_format_battery_range(record["from"], record["to"]),
 						_format_drain_rate(_cycle_drain_rate(record["secs"], record["from"], record["to"])),
 						_format_full_charge(record["secs"], record["from"], record["to"], span),
+						_format_volume(record.get("vol")),
 						_format_timestamp(record["end"]),
 						_describe_basis(bool(record.get("elapsed", False))),
+						record.get("note", ""),
 					),
 					who
 					+ (
@@ -463,6 +552,9 @@ def _build_usage_cycle_blocks(devices, cycle_order="newest"):
 						_whole(_full_charge_seconds(record["secs"], record["from"], record["to"], span)),
 						_iso(record["end"]),
 						_rounded(_cycle_drain_rate(record["secs"], record["from"], record["to"])),
+						record.get("vol"),
+						record.get("vol_min"),
+						record.get("vol_max"),
 					),
 				),
 			)
@@ -532,16 +624,18 @@ def _build_usage_summary_rows(devices):
 		history = _matching_history(history, current)
 		span = _charge_span(current)
 		durations = [record["secs"] for record in history]
-		runtimes = [
-			runtime
-			for runtime in (_full_charge_seconds(r["secs"], r["from"], r["to"], span) for r in history)
-			if runtime is not None
+		usable = [
+			(runtime, r["from"] - r["to"])
+			for r in history
+			if (runtime := _full_charge_seconds(r["secs"], r["from"], r["to"], span)) is not None
 		]
+		runtimes = [runtime for runtime, used in usable]
+		weights = [used for runtime, used in usable]
 		ends = [record["end"] for record in history if record["end"] is not None]
 		average = sum(durations) / len(durations) if durations else None
 		shortest = min(durations) if durations else None
 		longest = max(durations) if durations else None
-		full_charge = sum(runtimes) / len(runtimes) if runtimes else None
+		full_charge = _weighted_mean(runtimes, weights) if runtimes else None
 		interval = (ends[-1] - ends[0]) / (len(ends) - 1) if len(ends) >= 2 else None
 		last_recharge = ends[-1] if ends else None
 		time_left = _time_left_seconds(history, current)
@@ -549,6 +643,13 @@ def _build_usage_summary_rows(devices):
 		case_left = _case_left(current)
 		case_capacity = _case_capacity(current)[0] if current["case_enabled"] else None
 		case_used = current["case_used"] if current["case_enabled"] else None
+		# The volume of each cycle counts as much as the time of the cycle. Cycles without a volume are left out.
+		volumes = [(record["vol"], record["secs"]) for record in history if record.get("vol") is not None]
+		average_volume = (
+			round(sum(volume * secs for volume, secs in volumes) / sum(secs for volume, secs in volumes))
+			if volumes and sum(secs for volume, secs in volumes) > 0
+			else None
+		)
 		text = (
 			_display_name(current),
 			_describe_status(current["rank"]),
@@ -561,9 +662,10 @@ def _build_usage_summary_rows(devices):
 			_format_duration(longest) if longest is not None else "",
 			_format_duration(full_charge) if full_charge is not None else "",
 			_format_drain_rate(drain),
+			_format_volume(average_volume),
 			_format_long_duration(interval) if interval is not None else "",
 			_format_timestamp(last_recharge),
-			_describe_trend(runtimes),
+			_describe_trend(runtimes, weights),
 			_format_duration(time_left) if time_left is not None else "",
 			_format_count(case_used),
 			_format_count(case_left),
@@ -590,6 +692,7 @@ def _build_usage_summary_rows(devices):
 			_rounded(case_capacity),
 			_rounded(case_left),
 			current["charge_at"] or None,
+			average_volume,
 		)
 		rows.append(_StatsRow((key, None), text, detail))
 	return rows
@@ -647,12 +750,14 @@ def _sort_devices(devices, mode):
 		if mode == "average":
 			return sum(record["secs"] for record in history) / len(history) if history else None
 		if mode == "full_charge":
-			runtimes = [
-				runtime
-				for runtime in (_full_charge_seconds(r["secs"], r["from"], r["to"], span) for r in history)
-				if runtime is not None
+			usable = [
+				(runtime, r["from"] - r["to"])
+				for r in history
+				if (runtime := _full_charge_seconds(r["secs"], r["from"], r["to"], span)) is not None
 			]
-			return sum(runtimes) / len(runtimes) if runtimes else None
+			if not usable:
+				return None
+			return _weighted_mean([runtime for runtime, used in usable], [used for runtime, used in usable])
 		if mode == "last_recharge":
 			ends = [record["end"] for record in history if record["end"] is not None]
 			return max(ends) if ends else None
@@ -683,17 +788,97 @@ def _cell_text(value) -> str:
 	return "" if value is None else str(value)
 
 
-def _format_export(fmt, title, headers, rows) -> str:
+def _export_notes(summary: bool, volume: bool, detailed: bool) -> list[str]:
+	"""The notes at the end of an export: how the values were measured and what they cannot tell.
+
+	They are for the people and the AI tools that analyse the export, so that nobody has to explain them.
+	summary: the export is the summary list (else the cycle list). volume: the export has volume values.
+	detailed: the export has the detailed values (these include the lowest and the highest volume).
+	"""
+	# Translators: notes at the end of an export of the statistics. They explain how the values were measured,
+	# for the people and the AI tools that analyse the export. {gap}, {minimum}, {points}, {drop} and {drop_now} are numbers.
+	notes = [
+		_("Battery levels are the ones Windows reports for the device. Some devices report them in steps of 10% or more."),
+		_(
+			"Times are connected times, unless the Time counted column says elapsed time. Gaps of more than {gap} "
+			"minutes between two checks (for example while the computer sleeps) are not counted, and cycles "
+			"shorter than {minimum} minutes are not saved.",
+		).format(gap=_USAGE_MAX_GAP_SECONDS // 60, minimum=_USAGE_MIN_CYCLE_SECONDS // 60),
+		_(
+			"A recharge is detected when the level rises at least {points} points above the lowest level of the "
+			"cycle. The lowest level counts when it is read twice in a row, so a dip that comes back at once is "
+			"ignored.",
+		).format(points=_USAGE_RECHARGE_RISE),
+		_(
+			"The first cycle of a device may be shorter than the real one, because counting starts when the device "
+			"is first seen, at any battery level.",
+		),
+		_(
+			"The estimates (full charge, time left) are extrapolated from the battery points used, not measured "
+			"down to an empty battery. A cycle that used fewer than {drop} battery points has no estimate "
+			"({drop_now} for the cycle in progress).",
+		).format(drop=_STATS_MIN_DROP, drop_now=_STATS_MIN_DROP_NOW),
+		_(
+			"If a usual recharge level is set for a device, its estimates are calculated down to that level "
+			"instead of down to 0%.",
+		),
+	]
+	if summary:
+		notes.append(
+			_(
+				"The columns of the summary (average, shortest, longest, full charge, trend) use only the finished "
+				"cycles whose time was counted the way the device is counted now.",
+			),
+		)
+	else:
+		notes.append(_("The Note column holds what the user wrote about the cycle, for example the conditions of use."))
+	if volume:
+		notes += [
+			_(
+				"Volume is the volume that Windows reports for the audio output of the device, from 0 to 100%, "
+				"averaged over the time counted in the cycle. Time while the device was muted counts as 0. "
+				"It is empty when the volume is known for less than half of that time, when the device has no "
+				"audio output, and for devices that count elapsed time.",
+			),
+			_(
+				"The volume is read at each check, every few minutes, so short changes can be missed. An average can "
+				"also hide changes, for example 20% for half of the cycle and 80% for the other half.",
+			),
+			_(
+				"It is the volume of Windows, not a sound level at the ear. It can be compared between cycles of the "
+				"same device, but not between devices, and not with the volume used in the tests of a manufacturer.",
+			),
+			_(
+				"Other conditions that change battery life (noise cancelling, audio codec, equalizer, use with other "
+				"devices, temperature, age of the battery) are not recorded, except in the notes the user wrote.",
+			),
+		]
+		if detailed:
+			notes.append(
+				_(
+					"The lowest and the highest volume are the extremes read while time was counted and the device "
+					"was not muted.",
+				),
+			)
+	return notes
+
+
+def _format_export(fmt, title, headers, rows, notes=None) -> str:
 	"""The rows of a statistics list in one of the export formats. Only the standard library is used.
 
-	The values can be numbers or None (an empty cell): JSON keeps the numbers.
+	The values can be numbers or None (an empty cell): JSON keeps the numbers. The notes, if any, come at the end.
 	"""
+	notes = notes or []
+	# Translators: heading of the notes at the end of an export of the statistics
+	notes_heading = _("Notes")
 	if fmt == "json":
 		data = {
 			"title": title,
 			"exported": datetime.now().isoformat(timespec="seconds"),
 			"rows": [dict(zip(headers, row)) for row in rows],
 		}
+		if notes:
+			data["notes"] = list(notes)
 		return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 	cells = [[_cell_text(value) for value in row] for row in rows]
 	if fmt == "csv":
@@ -701,13 +886,20 @@ def _format_export(fmt, title, headers, rows) -> str:
 		writer = csv.writer(buffer, lineterminator="\r\n")
 		writer.writerow(headers)
 		writer.writerows(cells)
+		if notes:
+			writer.writerow([])
+			writer.writerow([notes_heading])
+			writer.writerows([[note] for note in notes])
 		return buffer.getvalue()
 	if fmt == "tsv":
 
 		def clean(cell):
 			return cell.replace("\t", " ").replace("\r", " ").replace("\n", " ")
 
-		return "".join("\t".join(clean(cell) for cell in row) + "\r\n" for row in [headers, *cells])
+		lines = [headers, *cells]
+		if notes:
+			lines += [[], [notes_heading], *[[note] for note in notes]]
+		return "".join("\t".join(clean(cell) for cell in row) + "\r\n" for row in lines)
 	if fmt == "markdown":
 
 		def cell_text(cell):
@@ -720,6 +912,8 @@ def _format_export(fmt, title, headers, rows) -> str:
 			"| " + " | ".join("---" for header in headers) + " |",
 		]
 		lines += ["| " + " | ".join(cell_text(cell) for cell in row) + " |" for row in cells]
+		if notes:
+			lines += ["", f"## {notes_heading}", "", *[f"- {note}" for note in notes]]
 		return "\n".join(lines) + "\n"
 	if fmt == "html":
 		escape = html.escape
@@ -737,7 +931,17 @@ def _format_export(fmt, title, headers, rows) -> str:
 			f"<h1>{page_title}</h1>\n<p>{exported}</p>\n"
 			f"<h2>{escape(title)}</h2>\n"
 			f'<table border="1">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}</tbody>\n</table>\n'
-			"</body></html>\n"
+			+ (
+				f"<h2>{escape(notes_heading)}</h2>\n<ul>\n"
+				+ "".join(f"<li>{escape(note)}</li>\n" for note in notes)
+				+ "</ul>\n"
+				if notes
+				else ""
+			)
+			+ "</body></html>\n"
 		)
 	# Plain text: one line of "Header: value" pairs for each row.
-	return "\n".join([title, *(_format_row_text(headers, row) for row in cells)]) + "\n"
+	lines = [title, *(_format_row_text(headers, row) for row in cells)]
+	if notes:
+		lines += ["", f"{notes_heading}:", *[f"- {note}" for note in notes]]
+	return "\n".join(lines) + "\n"

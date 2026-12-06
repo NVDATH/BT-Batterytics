@@ -7,8 +7,11 @@ import ctypes
 import re
 from ctypes import wintypes
 from datetime import datetime
+import time
 from typing import NamedTuple
 import addonHandler
+
+from .audio import read_device_volumes
 
 
 addonHandler.initTranslation()
@@ -591,19 +594,52 @@ class BluetoothDevice(NamedTuple):
 	last_used: datetime | None
 	# Stable identity of the device: its Bluetooth address (or its instance ID). The name can change.
 	key: str
+	# The volume (percent) of the audio output of the device and whether it is muted. None if the device has no
+	# audio output that Windows shows as active (a keyboard, a mouse, headphones that are not connected).
+	volume: int | None = None
+	muted: bool = False
 
 
-def collect_bluetooth_battery() -> list[BluetoothDevice]:
-	"""Collect battery info for all Bluetooth devices.
+def _add_volumes(devices: list[BluetoothDevice], max_age: float = 0.0) -> list[BluetoothDevice]:
+	"""The devices, with the volume of their audio output when they have one.
 
-	Returns a list of BluetoothDevice (display name, battery percent, sort rank, connection type, last used
-	time in local time, key) sorted by (sort_rank, name_lower).
-
-	last_used_local is a naive datetime in local time sourced from
-	BLUETOOTH_DEVICE_INFO.stLastUsed — a value Windows stores in the Registry
-	and keeps across reboots and NVDA restarts. No separate monitoring timer
-	is needed; the value is read fresh on every scan.
+	With max_age (seconds) above 0, volumes read less than that long ago are used instead of reading them again.
 	"""
+	volumes = read_device_volumes(
+		[(d.key, d.name) for d in devices if d.sort_rank != CONNECTION_DISCONNECTED],
+		max_age,
+	)
+	return [
+		device._replace(volume=volumes[device.key][0], muted=volumes[device.key][1])
+		if device.key in volumes
+		else device
+		for device in devices
+	]
+
+
+class _BluetoothNodes(NamedTuple):
+	"""What the list of the devices of Windows says about the Bluetooth ones.
+
+	It changes only when a device is paired, removed or renamed, so scans can use it again. Making it takes most
+	of the time of a scan: Windows lists every device of the computer, not only the Bluetooth ones.
+	"""
+
+	# (address, name, instance ID, connection type) of every Bluetooth node
+	nodes: list[tuple[str | None, str, str, str]]
+	root_names: dict[str, str]
+	root_instance_ids: dict[str, str]
+	root_conn_types: dict[str, str]
+	# The Classic devices that Windows knew when the list was made: another set means a device was paired or removed.
+	classic_addresses: frozenset
+	made_at: float
+
+
+# The list made by the last scan that listed the devices of Windows.
+_nodes_cache: _BluetoothNodes | None = None
+
+
+def _enumerate_bluetooth_nodes():
+	"""List the devices of Windows and keep the Bluetooth ones: (nodes, root names, root instance IDs, root types)."""
 	device_info_set = SetupDiGetClassDevsW(None, None, None, DIGCF_PRESENT | DIGCF_ALLCLASSES)
 	if not device_info_set or device_info_set == INVALID_HANDLE_VALUE:
 		raise OSError(f"SetupDiGetClassDevsW failed: {ctypes.get_last_error()}")
@@ -611,7 +647,7 @@ def collect_bluetooth_battery() -> list[BluetoothDevice]:
 	root_names: dict[str, str] = {}
 	root_instance_ids: dict[str, str] = {}
 	root_conn_types: dict[str, str] = {}
-	battery_candidates: list[tuple[str | None, str, int, str, str]] = []
+	nodes: list[tuple[str | None, str, str, str]] = []
 
 	try:
 		index = 0
@@ -644,22 +680,60 @@ def collect_bluetooth_battery() -> list[BluetoothDevice]:
 				root_instance_ids[address] = instance_id
 				root_conn_types[address] = conn_type
 
-			battery = _read_battery_percent(instance_id)
-			if battery is not None:
-				battery_candidates.append((address, name, battery, instance_id, conn_type))
+			nodes.append((address, name, instance_id, conn_type))
 	finally:
 		SetupDiDestroyDeviceInfoList(device_info_set)
 
-	classic_states = _collect_classic_connection_states()
+	return nodes, root_names, root_instance_ids, root_conn_types
+
+
+def collect_bluetooth_battery(volume_max_age: float = 0.0, nodes_max_age: float = 0.0) -> list[BluetoothDevice]:
+	"""Collect battery info for all Bluetooth devices.
+
+	Returns a list of BluetoothDevice (display name, battery percent, sort rank, connection type, last used
+	time in local time, key) sorted by (sort_rank, name_lower).
+
+	last_used_local is a naive datetime in local time sourced from
+	BLUETOOTH_DEVICE_INFO.stLastUsed — a value Windows stores in the Registry
+	and keeps across reboots and NVDA restarts. No separate monitoring timer
+	is needed; the value is read fresh on every scan.
+
+	The battery level and the connection status are always read again. What takes time is the list of the
+	devices of Windows (nodes_max_age, in seconds: a list made less than that long ago is used again, unless the
+	Classic devices of Windows are not the same as then) and the volume of the audio outputs (volume_max_age, the
+	same for the volumes read last).
+	"""
+	global _nodes_cache
+	cached = _nodes_cache
+	classic_states = None
+	use_cached = nodes_max_age > 0 and cached is not None and time.monotonic() - cached.made_at <= nodes_max_age
+	if use_cached:
+		classic_states = _collect_classic_connection_states()
+		# A Classic device that was paired or removed since: the list has to be made again.
+		use_cached = frozenset(classic_states) == cached.classic_addresses
+	if not use_cached:
+		nodes, root_names, root_instance_ids, root_conn_types = _enumerate_bluetooth_nodes()
+		classic_states = _collect_classic_connection_states()
+		_nodes_cache = cached = _BluetoothNodes(
+			nodes,
+			root_names,
+			root_instance_ids,
+			root_conn_types,
+			frozenset(classic_states),
+			time.monotonic(),
+		)
 	results: dict[str, BluetoothDevice] = {}
-	for address, node_name, battery, instance_id, node_conn_type in battery_candidates:
-		display_name = root_names.get(address or "", node_name)
-		final_conn_type = root_conn_types.get(address or "", node_conn_type)
+	for address, node_name, instance_id, node_conn_type in cached.nodes:
+		battery = _read_battery_percent(instance_id)
+		if battery is None:
+			continue
+		display_name = cached.root_names.get(address or "", node_name)
+		final_conn_type = cached.root_conn_types.get(address or "", node_conn_type)
 		key = address or instance_id
 		sort_rank = _connection_sort_rank(
 			address,
 			instance_id,
-			root_instance_ids.get(address or ""),
+			cached.root_instance_ids.get(address or ""),
 			classic_states,
 		)
 		last_used: datetime | None = None
@@ -667,4 +741,5 @@ def collect_bluetooth_battery() -> list[BluetoothDevice]:
 			last_used = classic_states[address][1]
 		results[key] = BluetoothDevice(display_name, battery, sort_rank, final_conn_type, last_used, key)
 
-	return sorted(results.values(), key=lambda device: (device.sort_rank, device.name.lower()))
+	devices = sorted(results.values(), key=lambda device: (device.sort_rank, device.name.lower()))
+	return _add_volumes(devices, volume_max_age)
