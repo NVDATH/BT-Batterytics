@@ -325,7 +325,12 @@ class UsageStatsDialog(wx.Dialog):
 		"""Ask for the note of the cycle of the current row of the cycle list. An empty note removes it."""
 		tracker = UsageTracker.current
 		key = statsList.focusedKey()
-		if tracker is None or statsList is not self.cyclesList or key is None or key[0] not in self._deviceInfo:
+		if (
+			tracker is None
+			or statsList is not self.cyclesList
+			or key is None
+			or key[0] not in self._deviceInfo
+		):
 			return
 		deviceKey, number = key
 		noteColumn = [columnId for columnId, label in self._cycleTextColumns].index("note")

@@ -501,7 +501,9 @@ class UsageTracker:
 						if device.volume is not None:
 							# The loudness of the time that is counted, for the average volume of the cycle.
 							# A muted device counts as 0.
-							entry["vol_sum"] = entry.get("vol_sum", 0.0) + (0 if device.muted else device.volume) * delta
+							entry["vol_sum"] = (
+								entry.get("vol_sum", 0.0) + (0 if device.muted else device.volume) * delta
+							)
 							entry["vol_secs"] = entry.get("vol_secs", 0.0) + delta
 							if not device.muted:
 								# The lowest and the highest volume while it was audible (muted time is left out).
@@ -533,7 +535,11 @@ class UsageTracker:
 			# have no detailed readings.
 			skipped = {key for key, entry in self._data.items() if entry["ignored"]}
 			skipped |= {device.key for device in results if device.key not in self._data}
-			names = {device.key: self._data[device.key]["alias"] or device.name for device in results if device.key in self._data}
+			names = {
+				device.key: self._data[device.key]["alias"] or device.name
+				for device in results
+				if device.key in self._data
+			}
 		# The detailed readings, when the setting is on (outside the lock). The files are named after the devices.
 		files = self.readings.record(results, now, events, skipped, names)
 		if files:

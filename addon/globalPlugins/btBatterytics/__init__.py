@@ -45,6 +45,7 @@ _sound_lock = threading.Lock()
 
 SCRIPT_CATEGORY = _("BT-Batterytics")
 
+
 def _monitor_interval_ms() -> int:
 	"""How often the battery levels are checked in the background: the interval of the settings."""
 	return config.conf["btBatterytics"]["monitorMinutes"] * 60 * 1000
@@ -452,7 +453,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		try:
 			# The list of the devices of Windows is made again every few minutes by the checks: the report only
 			# reads the battery levels and the connection status again, which is quick.
-			results = collect_bluetooth_battery(volume_max_age=volume_age, nodes_max_age=_monitor_interval_ms() / 1000)
+			results = collect_bluetooth_battery(
+				volume_max_age=volume_age, nodes_max_age=_monitor_interval_ms() / 1000
+			)
 		except Exception:
 			log.exception("BT-Batterytics: battery detection failed")
 			wx.CallAfter(ui.message, _("Bluetooth battery detection failed."))

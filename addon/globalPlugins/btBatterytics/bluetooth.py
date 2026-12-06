@@ -687,7 +687,9 @@ def _enumerate_bluetooth_nodes():
 	return nodes, root_names, root_instance_ids, root_conn_types
 
 
-def collect_bluetooth_battery(volume_max_age: float = 0.0, nodes_max_age: float = 0.0) -> list[BluetoothDevice]:
+def collect_bluetooth_battery(
+	volume_max_age: float = 0.0, nodes_max_age: float = 0.0
+) -> list[BluetoothDevice]:
 	"""Collect battery info for all Bluetooth devices.
 
 	Returns a list of BluetoothDevice (display name, battery percent, sort rank, connection type, last used
@@ -706,7 +708,9 @@ def collect_bluetooth_battery(volume_max_age: float = 0.0, nodes_max_age: float 
 	global _nodes_cache
 	cached = _nodes_cache
 	classic_states = None
-	use_cached = nodes_max_age > 0 and cached is not None and time.monotonic() - cached.made_at <= nodes_max_age
+	use_cached = (
+		nodes_max_age > 0 and cached is not None and time.monotonic() - cached.made_at <= nodes_max_age
+	)
 	if use_cached:
 		classic_states = _collect_classic_connection_states()
 		# A Classic device that was paired or removed since: the list has to be made again.
