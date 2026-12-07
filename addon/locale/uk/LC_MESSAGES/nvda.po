@@ -2,11 +2,11 @@
 # This file is distributed under the same license as the btBatterytics package.
 msgid ""
 msgstr ""
-"Project-Id-Version: btBatterytics 1.0.0\n"
+"Project-Id-Version: btBatterytics 2.0.0\n"
 "Report-Msgid-Bugs-To: nvda-translations@groups.io\n"
-"POT-Creation-Date: 2026-11-21 08:42+0000\n"
-"PO-Revision-Date: 2026-11-21 14:07+0000\n"
-"Last-Translator: ChatGPT\n"
+"POT-Creation-Date: 2026-12-06 20:10+0000\n"
+"PO-Revision-Date: 2026-12-07 06:35+0000\n"
+"Last-Translator: Claude (Anthropic), for NVDATH\n"
 "Language-Team: Ukrainian\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
@@ -17,1401 +17,1704 @@ msgstr ""
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
-#: addon/globalPlugins/btBatterytics.py:48
-#: addon/globalPlugins/btBatterytics.py:3568 buildVars.py:21
+#: addon/globalPlugins/btBatterytics/__init__.py:46
+#: addon/globalPlugins/btBatterytics/settings.py:114 buildVars.py:21
 msgid "BT-Batterytics"
 msgstr "BT-Batterytics"
 
-#: addon/globalPlugins/btBatterytics.py:620
-#: addon/globalPlugins/btBatterytics.py:1497
-#, python-brace-format
-msgid "{days} days"
-msgstr "{days} дн."
-
-#. Translators: duration in minutes only, e.g. '45 min'
-#: addon/globalPlugins/btBatterytics.py:626
-#, python-brace-format
-msgid "{minutes} min"
-msgstr "{minutes} хв"
-
-#. Translators: duration in whole hours only, e.g. '2 hr'
-#: addon/globalPlugins/btBatterytics.py:629
-#, python-brace-format
-msgid "{hours} hr"
-msgstr "{hours} год"
-
-#. Translators: duration in hours and minutes, e.g. '1 hr 25 min'
-#: addon/globalPlugins/btBatterytics.py:631
-#, python-brace-format
-msgid "{hours} hr {minutes} min"
-msgstr "{hours} год {minutes} хв"
-
-#. Translators: battery level range of one cycle, from the level at its start to the lowest level, e.g. '100% to 23%'
-#: addon/globalPlugins/btBatterytics.py:1489
-#, python-brace-format
-msgid "{start}% to {end}%"
-msgstr "від {start}% до {end}%"
-
-#. Translators: battery life trend, recent cycles are about as long as earlier ones
-#: addon/globalPlugins/btBatterytics.py:1543
-msgid "stable"
-msgstr "стабільно"
-
-#. Translators: battery life trend, recent cycles are shorter than earlier ones, e.g. '12% shorter'
-#: addon/globalPlugins/btBatterytics.py:1547
-#, python-brace-format
-msgid "{percent}% shorter"
-msgstr "на {percent}% коротше"
-
-#. Translators: battery life trend, recent cycles are longer than earlier ones, e.g. '8% longer'
-#: addon/globalPlugins/btBatterytics.py:1549
-#, python-brace-format
-msgid "{percent}% longer"
-msgstr "на {percent}% довше"
-
-#. Translators: battery points used per day, for devices that drain slowly, for example '7.2%/day'
-#: addon/globalPlugins/btBatterytics.py:1587
-#, python-brace-format
-msgid "{rate}%/day"
-msgstr "{rate}%/день"
-
-#. Translators: battery points used per hour, for example '4.5%/hr'
-#: addon/globalPlugins/btBatterytics.py:1589
-#, python-brace-format
-msgid "{rate}%/hr"
-msgstr "{rate}%/год"
-
-#. Translators: the low battery alert of a device and its level, for example 'low battery 20%'
-#: addon/globalPlugins/btBatterytics.py:1610
-#, python-brace-format
-msgid "low battery {level}%"
-msgstr "низький заряд {level}%"
-
-#. Translators: the level drop alert of a device is on, in the list of its alerts
-#: addon/globalPlugins/btBatterytics.py:1613
-msgid "level drop"
-msgstr "зниження заряду"
-
-#. Translators: the connect alert of a device is on, in the list of its alerts
-#: addon/globalPlugins/btBatterytics.py:1616
-msgid "connect"
-msgstr "підключення"
-
-#. Translators: the disconnect alert of a device is on, in the list of its alerts
-#: addon/globalPlugins/btBatterytics.py:1619
-msgid "disconnect"
-msgstr "відключення"
-
-#. Translators: the charging case alert of a device is on, in the list of its alerts
-#: addon/globalPlugins/btBatterytics.py:1622
-msgid "charging case"
-msgstr "зарядний футляр"
-
-#. Translators: a device has no alert, in the summary list
-#: addon/globalPlugins/btBatterytics.py:1624
-msgid "none"
-msgstr "немає"
-
-#. Translators: how the time of a cycle was counted: the time since the last recharge
-#. (for devices that are not always connected), or the time the device was connected
-#: addon/globalPlugins/btBatterytics.py:1644
-msgid "elapsed time"
-msgstr "минулий час"
-
-#: addon/globalPlugins/btBatterytics.py:1644
-msgid "connected time"
-msgstr "час підключення"
-
-#: addon/globalPlugins/btBatterytics.py:1765
-#: addon/globalPlugins/btBatterytics.py:1788
-msgid "Device"
-msgstr "Пристрій"
-
-#: addon/globalPlugins/btBatterytics.py:1766
-msgid "Status"
-msgstr "Стан"
-
-#: addon/globalPlugins/btBatterytics.py:1767
-msgid "Measuring"
-msgstr "Вимірювання"
-
-#: addon/globalPlugins/btBatterytics.py:1768
-msgid "Alerts"
-msgstr "Сповіщення"
-
-#. Translators: names of the two statistics lists, used as the title of an export
-#: addon/globalPlugins/btBatterytics.py:1769
-#: addon/globalPlugins/btBatterytics.py:3277
-msgid "Cycles"
-msgstr "Цикли"
-
-#: addon/globalPlugins/btBatterytics.py:1770
-msgid "Average"
-msgstr "Середнє"
-
-#: addon/globalPlugins/btBatterytics.py:1771
-msgid "Shortest"
-msgstr "Найкоротший"
-
-#: addon/globalPlugins/btBatterytics.py:1772
-msgid "Longest"
-msgstr "Найдовший"
-
-#: addon/globalPlugins/btBatterytics.py:1773
-#: addon/globalPlugins/btBatterytics.py:1794
-msgid "Full charge (est.)"
-msgstr "Повний заряд (оцінка)"
-
-#: addon/globalPlugins/btBatterytics.py:1774
-#: addon/globalPlugins/btBatterytics.py:1793
-#: addon/globalPlugins/btBatterytics.py:2074
-msgid "Drain rate"
-msgstr "Витрата заряду"
-
-#: addon/globalPlugins/btBatterytics.py:1775
-msgid "Recharged every"
-msgstr "Інтервал заряджання"
-
-#: addon/globalPlugins/btBatterytics.py:1776
-#: addon/globalPlugins/btBatterytics.py:2072
-msgid "Last recharge"
-msgstr "Останнє заряджання"
-
-#: addon/globalPlugins/btBatterytics.py:1777
-msgid "Trend"
-msgstr "Тенденція"
-
-#: addon/globalPlugins/btBatterytics.py:1778
-msgid "Left now (est.)"
-msgstr "Залишилося зараз (оцінка)"
-
-#. Translators: column headers of the summary list: the charges of the charging case of earbuds
-#: addon/globalPlugins/btBatterytics.py:1780
-msgid "Case used (charges, est.)"
-msgstr "Футляр: використано (заряджань, оцінка)"
-
-#: addon/globalPlugins/btBatterytics.py:1781
-msgid "Case left (charges, est.)"
-msgstr "Футляр: залишилося (заряджань, оцінка)"
-
-#: addon/globalPlugins/btBatterytics.py:1789
-msgid "Cycle"
-msgstr "Цикл"
-
-#: addon/globalPlugins/btBatterytics.py:1790
-msgid "State"
-msgstr "Стан розгортання"
-
-#: addon/globalPlugins/btBatterytics.py:1791
-msgid "Duration"
-msgstr "Тривалість"
-
-#: addon/globalPlugins/btBatterytics.py:1792
-msgid "Battery"
-msgstr "Батарея"
-
-#: addon/globalPlugins/btBatterytics.py:1795
-msgid "Ended"
-msgstr "Завершено"
-
-#. Translators: column header of the cycle list: how the time of the cycle was counted
-#: addon/globalPlugins/btBatterytics.py:1797
-msgid "Time counted"
-msgstr "Спосіб обліку часу"
-
-#: addon/globalPlugins/btBatterytics.py:1804
-#: addon/globalPlugins/btBatterytics.py:1833
-msgid "Device ID"
-msgstr "ID пристрою"
-
-#: addon/globalPlugins/btBatterytics.py:1805
-#: addon/globalPlugins/btBatterytics.py:1834
-msgid "Device name"
-msgstr "Назва пристрою"
-
-#: addon/globalPlugins/btBatterytics.py:1806
-#: addon/globalPlugins/btBatterytics.py:1835
-msgid "Alias"
-msgstr "Псевдонім"
-
-#: addon/globalPlugins/btBatterytics.py:1807
-msgid "Battery level (%)"
-msgstr "Рівень заряду (%)"
-
-#: addon/globalPlugins/btBatterytics.py:1808
-msgid "Current cycle (s)"
-msgstr "Поточний цикл (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1809
-msgid "Average (s)"
-msgstr "Середнє (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1810
-msgid "Shortest (s)"
-msgstr "Найкоротший (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1811
-msgid "Longest (s)"
-msgstr "Найдовший (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1812
-#: addon/globalPlugins/btBatterytics.py:1840
-msgid "Full charge estimate (s)"
-msgstr "Оцінка повного заряду (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1813
-msgid "Recharge interval (s)"
-msgstr "Інтервал заряджання (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1814
-msgid "Last recharge (ISO 8601)"
-msgstr "Останнє заряджання (ISO 8601)"
-
-#: addon/globalPlugins/btBatterytics.py:1815
-msgid "Left now (s)"
-msgstr "Залишилося зараз (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1816
-#: addon/globalPlugins/btBatterytics.py:1842
-msgid "Drain rate (points/hour)"
-msgstr "Витрата (відсоткових пунктів/годину)"
-
-#: addon/globalPlugins/btBatterytics.py:1817
-msgid "Alert level (%)"
-msgstr "Поріг сповіщення (%)"
-
-#: addon/globalPlugins/btBatterytics.py:1818
-msgid "Level drop alert"
-msgstr "Сповіщення про зниження заряду"
-
-#: addon/globalPlugins/btBatterytics.py:1819
-msgid "Connect alert"
-msgstr "Сповіщення про підключення"
-
-#: addon/globalPlugins/btBatterytics.py:1820
-msgid "Disconnect alert"
-msgstr "Сповіщення про відключення"
-
-#. Translators: extra column headers of the exports with detailed values (charges of the charging case)
-#: addon/globalPlugins/btBatterytics.py:1822
-msgid "Case used (charges)"
-msgstr "Футляр: використано (заряджань)"
-
-#: addon/globalPlugins/btBatterytics.py:1823
-msgid "Case capacity (charges)"
-msgstr "Місткість футляра (заряджань)"
-
-#: addon/globalPlugins/btBatterytics.py:1824
-msgid "Case left (charges)"
-msgstr "Футляр: залишилося (заряджань)"
-
-#. Translators: extra column header of the exports with detailed values
-#: addon/globalPlugins/btBatterytics.py:1826
-msgid "Recharge level (%)"
-msgstr "Рівень підзаряджання (%)"
-
-#: addon/globalPlugins/btBatterytics.py:1836
-msgid "Duration (s)"
-msgstr "Тривалість (с)"
-
-#: addon/globalPlugins/btBatterytics.py:1837
-msgid "Battery at start (%)"
-msgstr "Початковий заряд (%)"
-
-#: addon/globalPlugins/btBatterytics.py:1838
-msgid "Lowest battery (%)"
-msgstr "Мінімальний заряд (%)"
-
-#: addon/globalPlugins/btBatterytics.py:1839
-msgid "Battery used (points)"
-msgstr "Використано (відсоткових пунктів)"
-
-#: addon/globalPlugins/btBatterytics.py:1841
-msgid "Ended (ISO 8601)"
-msgstr "Завершено (ISO 8601)"
-
-#. Translators: value in the 'Cycle' column for the cycle that has not finished yet
-#: addon/globalPlugins/btBatterytics.py:1881
-msgid "current"
-msgstr "поточний"
-
-#. Translators: state of a device in the cycle list, its finished cycles are shown
-#: addon/globalPlugins/btBatterytics.py:1949
-msgid "expanded"
-msgstr "розгорнуто"
-
-#. Translators: state of a device in the cycle list, its finished cycles are hidden
-#: addon/globalPlugins/btBatterytics.py:1952
-msgid "collapsed"
-msgstr "згорнуто"
-
-#: addon/globalPlugins/btBatterytics.py:1966
-msgid "off"
-msgstr "вимкнено"
-
-#: addon/globalPlugins/btBatterytics.py:1967
-msgid "on, elapsed time"
-msgstr "увімкнено, минулий час"
-
-#: addon/globalPlugins/btBatterytics.py:1967
-msgid "on"
-msgstr "увімкнено"
-
-#. Translators: the level at which a device is usually recharged, in the summary list, e.g. 'recharge at 70%'
-#: addon/globalPlugins/btBatterytics.py:1970
-#, python-brace-format
-msgid "recharge at {level}%"
-msgstr "заряджання при {level}%"
-
-#. Translators: connection status shown in the statistics
-#. Translators: label shown before connection duration, e.g. 'connected 43 min'
-#: addon/globalPlugins/btBatterytics.py:1978
-#: addon/globalPlugins/btBatterytics.py:4103
-msgid "connected"
-msgstr "підключено"
-
-#. Translators: connection status shown in the statistics
-#: addon/globalPlugins/btBatterytics.py:1981
-msgid "unknown"
-msgstr "невідомо"
-
-#. Translators: connection status shown in the statistics
-#: addon/globalPlugins/btBatterytics.py:1984
-msgid "disconnected"
-msgstr "відключено"
-
-#. Translators: ways to sort the devices of the statistics, in the Sort menu
-#: addon/globalPlugins/btBatterytics.py:2067
-msgid "Report order (connected first)"
-msgstr "Порядок звіту (спочатку підключені)"
-
-#: addon/globalPlugins/btBatterytics.py:2068
-msgid "Name"
-msgstr "Назва"
-
-#: addon/globalPlugins/btBatterytics.py:2069
-msgid "Number of cycles"
-msgstr "Кількість циклів"
-
-#: addon/globalPlugins/btBatterytics.py:2070
-msgid "Average time"
-msgstr "Середній час"
-
-#: addon/globalPlugins/btBatterytics.py:2071
-msgid "Full charge estimate"
-msgstr "Оцінка повного заряду"
-
-#: addon/globalPlugins/btBatterytics.py:2073
-msgid "Current cycle time"
-msgstr "Час поточного циклу"
-
-#. Translators: a way to sort the devices in the Sort menu: the user moves them with Control+Shift+Up or Down
-#: addon/globalPlugins/btBatterytics.py:2076
-msgid "Manual (Control+Shift+Up or Down moves a device)"
-msgstr "Вручну (Control+Shift+стрілка вгору або вниз переміщує пристрій)"
-
-#. Translators: ways to sort the finished cycles of each device, in the Sort menu
-#: addon/globalPlugins/btBatterytics.py:2083
-msgid "Newest first"
-msgstr "Спочатку найновіші"
-
-#: addon/globalPlugins/btBatterytics.py:2084
-msgid "Oldest first"
-msgstr "Спочатку найстаріші"
-
-#: addon/globalPlugins/btBatterytics.py:2085
-msgid "Longest first"
-msgstr "Спочатку найдовші"
-
-#: addon/globalPlugins/btBatterytics.py:2086
-msgid "Shortest first"
-msgstr "Спочатку найкоротші"
-
-#. Translators: a way to sort the finished cycles in the Sort menu: the user moves them with Control+Shift+Up or Down
-#: addon/globalPlugins/btBatterytics.py:2088
-msgid "Manual (Control+Shift+Up or Down moves a cycle)"
-msgstr "Вручну (Control+Shift+стрілка вгору або вниз переміщує цикл)"
-
-#. Translators: file formats in the Export menu of the statistics
-#: addon/globalPlugins/btBatterytics.py:2134
-msgid "Plain text"
-msgstr "Звичайний текст"
-
-#: addon/globalPlugins/btBatterytics.py:2135
-msgid "Markdown table"
-msgstr "Таблиця Markdown"
-
-#: addon/globalPlugins/btBatterytics.py:2136
-msgid "CSV"
-msgstr "CSV"
-
-#: addon/globalPlugins/btBatterytics.py:2137
-msgid "Tab-separated values (for spreadsheets)"
-msgstr "Значення, розділені табуляцією (для електронних таблиць)"
-
-#: addon/globalPlugins/btBatterytics.py:2138
-msgid "JSON"
-msgstr "JSON"
-
-#: addon/globalPlugins/btBatterytics.py:2139
-msgid "HTML table"
-msgstr "Таблиця HTML"
-
-#. Translators: title of the HTML report of the statistics
-#. Translators: title of the dialog that shows the recorded battery cycles
-#: addon/globalPlugins/btBatterytics.py:2192
-#: addon/globalPlugins/btBatterytics.py:2587
-#: addon/globalPlugins/btBatterytics.py:3469
-msgid "Bluetooth battery statistics"
-msgstr "Статистика батарей Bluetooth"
-
-#. Translators: line below the title of the HTML report, with the date and time
-#: addon/globalPlugins/btBatterytics.py:2194
-#, python-brace-format
-msgid "Exported {date}"
-msgstr "Експортовано {date}"
-
-#. Translators: title of the dialog to choose the columns of the statistics
-#: addon/globalPlugins/btBatterytics.py:2283
-msgid "Choose columns"
-msgstr "Вибрати стовпці"
-
-#: addon/globalPlugins/btBatterytics.py:2289
-msgid "&Summary columns (Control+Shift+Up or Down moves a column):"
-msgstr "Стовпці зведення (&S) (Control+Shift+стрілка вгору або вниз переміщує стовпець):"
-
-#: addon/globalPlugins/btBatterytics.py:2293
-msgid "&Cycle columns (Control+Shift+Up or Down moves a column):"
-msgstr "Стовпці циклів (&C) (Control+Shift+стрілка вгору або вниз переміщує стовпець):"
-
-#. Translators: spoken after a column was moved in the list of columns. {number} is its new position and
-#. {total} how many columns there are.
-#. Translators: spoken after a list or a row was moved. {number} is its new position and {total} how many
-#. there are.
-#: addon/globalPlugins/btBatterytics.py:2361
-#: addon/globalPlugins/btBatterytics.py:2735
-#: addon/globalPlugins/btBatterytics.py:2773
-#, python-brace-format
-msgid "{number} of {total}"
-msgstr "{number} з {total}"
-
-#. Translators: title of the dialog to choose the low battery alert level of a device
-#: addon/globalPlugins/btBatterytics.py:2378
-msgid "Low battery alert level"
-msgstr "Поріг сповіщення про низький заряд"
-
-#. Translators: label of the list of choices for the low battery alert of a device
-#: addon/globalPlugins/btBatterytics.py:2382
-#, python-brace-format
-msgid "&Alert for {name}:"
-msgstr "Сповіщення для {name} (&A):"
-
-#. Translators: choices of the low battery alert of a device
-#: addon/globalPlugins/btBatterytics.py:2391
-#, python-brace-format
-msgid "Use the default level ({level}%)"
-msgstr "Використовувати типовий поріг ({level}%)"
-
-#. Translators: choice of the low battery alert of a device when the default alert is turned off
-#: addon/globalPlugins/btBatterytics.py:2394
-msgid "Use the default (no alert, the low battery alert is off)"
-msgstr "Використовувати типове налаштування (без сповіщення: його вимкнено)"
-
-#: addon/globalPlugins/btBatterytics.py:2395
-msgid "Use a level of my own"
-msgstr "Використовувати власний поріг"
-
-#: addon/globalPlugins/btBatterytics.py:2396
-msgid "Never alert for this device"
-msgstr "Ніколи не сповіщати для цього пристрою"
-
-#. Translators: label of the field with the level of the low battery alert of a device
-#: addon/globalPlugins/btBatterytics.py:2403
-msgid "&Level (percent):"
-msgstr "Рівень (відсотки) (&L):"
-
-#. Translators: title of the dialog for the usual recharge level of a device. {name} is the name of the device.
-#: addon/globalPlugins/btBatterytics.py:2429
-#, python-brace-format
-msgid "Usual recharge level: {name}"
-msgstr "Звичний рівень підзаряджання: {name}"
-
-#: addon/globalPlugins/btBatterytics.py:2435
-msgid ""
-"Some devices report a battery level that does not go down evenly. For "
-"example, the level stays at 100 percent for a long time, then falls quickly, "
-"and the device stops working at 55 or 60 percent. If you recharge such a "
-"device at a level that is safe for you, enter it here. The estimates of the "
-"statistics (full charge, time left) are then calculated down to that level, "
-"instead of down to 0 percent, so they are much closer to the time between "
-"your recharges. Leave 0 for a device whose level goes down evenly."
-msgstr "Деякі пристрої повідомляють рівень заряду, який знижується нерівномірно. Наприклад, він довго залишається на 100 відсотках, потім швидко падає, а пристрій перестає працювати при 55 або 60 відсотках. Якщо ви заряджаєте такий пристрій на безпечному для вас рівні, введіть його тут. Оцінки у статистиці (повний заряд, залишок часу) обчислюватимуться до цього рівня, а не до 0 відсотків, і будуть значно ближчими до часу між вашими заряджаннями. Залиште 0 для пристроїв, заряд яких знижується рівномірно."
-
-#: addon/globalPlugins/btBatterytics.py:2447
-msgid "&Level at which you recharge (percent, 0 for none):"
-msgstr "Рівень, за якого ви заряджаєте (відсотки, 0 — не задано) (&L):"
-
-#. Translators: title of the dialog for the charging case of a device. {name} is the name of the device.
-#: addon/globalPlugins/btBatterytics.py:2469
-#, python-brace-format
-msgid "Charging case: {name}"
-msgstr "Зарядний футляр: {name}"
-
-#. Translators: check box of the charging case dialog: turns the estimate and the alert on for the device
-#: addon/globalPlugins/btBatterytics.py:2476
-msgid "&Alert about the charging case"
-msgstr "Сповіщати про зарядний футляр (&A)"
-
-#. Translators: labels of the fields of the charging case dialog
-#: addon/globalPlugins/btBatterytics.py:2481
-msgid "Earbuds &runtime per charge (hours):"
-msgstr "Час роботи навушників від одного заряджання (години) (&R):"
-
-#: addon/globalPlugins/btBatterytics.py:2482
-msgid "&Total runtime with the case (hours):"
-msgstr "Загальний час роботи з футляром (години) (&T):"
-
-#: addon/globalPlugins/btBatterytics.py:2485
-msgid "Alert &when fewer than this many charges are left:"
-msgstr "Сповіщати, коли залишилося менше заряджань, ніж (&W):"
-
-#. Translators: button of the charging case dialog: fills the runtime of the earbuds from the statistics
-#: addon/globalPlugins/btBatterytics.py:2491
-msgid "&Use statistics"
-msgstr "Використати статистику (&U)"
-
-#: addon/globalPlugins/btBatterytics.py:2500
-msgid ""
-"The charges of the case are estimated from how many times the earbuds were "
-"recharged while connected to this computer, so the estimate is less accurate "
-"if you also use them with another device. The connection time of the device "
-"must be measured. After you charge the case, mark it as charged in the "
-"context menu of the statistics."
-msgstr "Кількість заряджань футляра оцінюється за спостереженими заряджаннями навушників під час використання з цим комп'ютером. Тому оцінка менш точна, якщо ви використовуєте їх і з іншим пристроєм. Має бути ввімкнене вимірювання часу підключення пристрою. Після заряджання футляра позначте його як заряджений у контекстному меню статистики."
-
-#: addon/globalPlugins/btBatterytics.py:2537
-#, python-brace-format
-msgid ""
-"Charges of the earbuds from a full case, from these runtimes: about {count}."
-msgstr "Кількість заряджань навушників від повного футляра за цим часом роботи: приблизно {count}."
-
-#: addon/globalPlugins/btBatterytics.py:2545
-#, python-brace-format
-msgid ""
-"Learned from your last {rounds} case rounds, charges per round: about "
-"{count}."
-msgstr "На основі останніх {rounds} раундів використання футляра: приблизно {count} заряджань за раунд."
-
-#. Translators: error in the charging case dialog
-#: addon/globalPlugins/btBatterytics.py:2563
-msgid ""
-"The total runtime with the case must be longer than the runtime of the "
-"earbuds."
-msgstr "Загальний час роботи з футляром має перевищувати час роботи самих навушників."
-
-#. Translators: title of the question about the charging case
-#: addon/globalPlugins/btBatterytics.py:2564
-#: addon/globalPlugins/btBatterytics.py:3935
-msgid "Charging case"
-msgstr "Зарядний футляр"
-
-#. Translators: label of the list with one summary line per device
-#: addon/globalPlugins/btBatterytics.py:2611
-msgid "&Summary per device:"
-msgstr "Зведення за пристроями (&S):"
-
-#. Translators: label of the list with every recorded battery cycle
-#: addon/globalPlugins/btBatterytics.py:2618
-msgid "&Cycles:"
-msgstr "Цикли (&C):"
-
-#: addon/globalPlugins/btBatterytics.py:2626
-msgid "&Close"
-msgstr "Закрити (&C)"
-
-#. Translators: spoken when trying to move a cycle without the manual sort
-#: addon/globalPlugins/btBatterytics.py:2751
-msgid "To move cycles, choose Manual in the Sort menu, under Cycles by"
-msgstr "Щоб переміщувати цикли, виберіть «Вручну» в меню «Сортування», у розділі «Цикли за»"
-
-#. Translators: spoken when trying to move a device without the manual sort
-#: addon/globalPlugins/btBatterytics.py:2758
-msgid "To move devices, choose Manual in the Sort menu, under Devices by"
-msgstr "Щоб переміщувати пристрої, виберіть «Вручну» в меню «Сортування», у розділі «Пристрої за»"
-
-#. Translators: spoken when trying to expand a device that has no finished cycles
-#: addon/globalPlugins/btBatterytics.py:2783
-msgid "No earlier cycles"
-msgstr "Немає попередніх циклів"
-
-#. Translators: spoken after the finished cycles of a device were hidden
-#: addon/globalPlugins/btBatterytics.py:2788
-msgid "Collapsed"
-msgstr "Згорнуто"
-
-#. Translators: spoken after the finished cycles of a device were shown
-#: addon/globalPlugins/btBatterytics.py:2792
-msgid "Expanded"
-msgstr "Розгорнуто"
-
-#. Translators: items of the Measuring menu of a device in the statistics. The second one counts the time
-#. since the last recharge, for devices that are not always connected (for example a keyboard that also
-#. uses a dongle), instead of the time the device is connected.
-#: addon/globalPlugins/btBatterytics.py:2840
-msgid "&Measure this device"
-msgstr "Вимірювати цей пристрій (&M)"
-
-#: addon/globalPlugins/btBatterytics.py:2845
-msgid "Count &elapsed time (for devices that are not always connected)"
-msgstr "Враховувати минулий час (для пристроїв, підключених не постійно) (&E)"
-
-#. Translators: item of the Measuring menu of a device: the level at which the user usually recharges it
-#: addon/globalPlugins/btBatterytics.py:2850
-msgid "Usual recharge &level..."
-msgstr "Звичний рівень підзаряджання... (&L)"
-
-#: addon/globalPlugins/btBatterytics.py:2852
-msgid "Meas&uring"
-msgstr "Вимірювання (&U)"
-
-#. Translators: the Alerts submenu of the context menu of the statistics lists
-#: addon/globalPlugins/btBatterytics.py:2854
-msgid "&Alerts"
-msgstr "Сповіщення (&A)"
-
-#. Translators: items of the context menu of the statistics lists, some followed by their keys
-#: addon/globalPlugins/btBatterytics.py:2856
-msgid "&Select"
-msgstr "Вибір (&S)"
-
-#: addon/globalPlugins/btBatterytics.py:2857
-msgid "S&ort"
-msgstr "Сортування (&O)"
-
-#: addon/globalPlugins/btBatterytics.py:2858
-msgid "Choose &columns..."
-msgstr "Вибрати стовпці... (&C)"
-
-#. Translators: items of the context menu of the cycle list, followed by their key
-#: addon/globalPlugins/btBatterytics.py:2863
-msgid "Co&llapse\tSpace"
-msgstr "Згорнути (&L)\tSpace"
-
-#: addon/globalPlugins/btBatterytics.py:2863
-msgid "&Expand\tSpace"
-msgstr "Розгорнути (&E)\tSpace"
-
-#: addon/globalPlugins/btBatterytics.py:2867
-msgid "Rena&me device...\tF2"
-msgstr "Перейменувати пристрій... (&M)\tF2"
-
-#. Translators: items of the context menu of the statistics lists, followed by their keys
-#: addon/globalPlugins/btBatterytics.py:2873
-msgid "Move row u&p\tCtrl+Shift+Up"
-msgstr "Перемістити рядок вгору (&P)\tCtrl+Shift+Up"
-
-#: addon/globalPlugins/btBatterytics.py:2874
-msgid "Move row do&wn\tCtrl+Shift+Down"
-msgstr "Перемістити рядок вниз (&W)\tCtrl+Shift+Down"
-
-#: addon/globalPlugins/btBatterytics.py:2877
-msgid "Move list &before\tCtrl+Shift+Left"
-msgstr "Перемістити список перед іншим (&B)\tCtrl+Shift+Left"
-
-#: addon/globalPlugins/btBatterytics.py:2878
-msgid "Move l&ist after\tCtrl+Shift+Right"
-msgstr "Перемістити список після іншого (&I)\tCtrl+Shift+Right"
-
-#: addon/globalPlugins/btBatterytics.py:2881
-msgid "Copy &row\tCtrl+C"
-msgstr "Копіювати рядок (&R)\tCtrl+C"
-
-#: addon/globalPlugins/btBatterytics.py:2882
-msgid "Copy &device\tCtrl+Shift+C"
-msgstr "Копіювати пристрій (&D)\tCtrl+Shift+C"
-
-#. Translators: item of the context menu of the statistics lists, followed by its key
-#: addon/globalPlugins/btBatterytics.py:2887
-msgid "Mar&k case charged\tCtrl+Shift+R"
-msgstr "Позначити футляр як заряджений (&K)\tCtrl+Shift+R"
-
-#: addon/globalPlugins/btBatterytics.py:2889
-msgid "E&xport\tCtrl+E"
-msgstr "Експорт (&X)\tCtrl+E"
-
-#: addon/globalPlugins/btBatterytics.py:2890
-msgid "Re&fresh\tF5"
-msgstr "Оновити (&F)\tF5"
-
-#: addon/globalPlugins/btBatterytics.py:2892
-msgid "Dele&te row\tCtrl+Delete"
-msgstr "Видалити рядок (&T)\tCtrl+Delete"
-
-#: addon/globalPlugins/btBatterytics.py:2893
-msgid "Delete de&vice\tCtrl+Shift+Delete"
-msgstr "Видалити пристрій (&V)\tCtrl+Shift+Delete"
-
-#: addon/globalPlugins/btBatterytics.py:2903
-msgid "&Toggle current row\tCtrl+Space"
-msgstr "Перемкнути вибір поточного рядка (&T)\tCtrl+Space"
-
-#: addon/globalPlugins/btBatterytics.py:2904
-msgid "Select &all\tCtrl+A"
-msgstr "Вибрати все (&A)\tCtrl+A"
-
-#: addon/globalPlugins/btBatterytics.py:2905
-msgid "Select &none"
-msgstr "Скасувати весь вибір (&N)"
-
-#: addon/globalPlugins/btBatterytics.py:2906
-msgid "&Invert selection"
-msgstr "Обернути вибір (&I)"
-
-#: addon/globalPlugins/btBatterytics.py:2907
-msgid "Select rows of this &device"
-msgstr "Вибрати рядки цього пристрою (&D)"
-
-#. Translators: spoken after changing the selection in a statistics list
-#: addon/globalPlugins/btBatterytics.py:2935
-#, python-brace-format
-msgid "{count} selected"
-msgstr "Вибрано: {count}"
-
-#. Translators: the two groups of the Sort menu of the statistics
-#: addon/globalPlugins/btBatterytics.py:2941
-msgid "&Devices by"
-msgstr "Пристрої за (&D)"
-
-#: addon/globalPlugins/btBatterytics.py:2942
-msgid "&Cycles by"
-msgstr "Цикли за (&C)"
-
-#. Translators: spoken after choosing how the statistics are sorted
-#: addon/globalPlugins/btBatterytics.py:2973
-#, python-brace-format
-msgid "Sorted by {order}"
-msgstr "Сортування: {order}"
-
-#. Translators: spoken when the statistics start refreshing
-#: addon/globalPlugins/btBatterytics.py:3003
-msgid "Refreshing"
-msgstr "Оновлення"
-
-#: addon/globalPlugins/btBatterytics.py:3023
-#: addon/globalPlugins/btBatterytics.py:4148
-msgid "Bluetooth battery detection failed."
-msgstr "Не вдалося визначити заряд батарей Bluetooth."
-
-#. Translators: spoken after the statistics were refreshed
-#: addon/globalPlugins/btBatterytics.py:3027
-msgid "Refreshed"
-msgstr "Оновлено"
-
-#. Translators: question when renaming a device in the statistics. {name} is the name Windows gave.
-#: addon/globalPlugins/btBatterytics.py:3042
-#, python-brace-format
-msgid "Name for {name} (leave empty to use the name Windows gave):"
-msgstr "Назва для {name} (залиште порожнім для назви, наданої Windows):"
-
-#. Translators: title of the dialog to rename a device in the statistics
-#: addon/globalPlugins/btBatterytics.py:3044
-msgid "Rename device"
-msgstr "Перейменувати пристрій"
-
-#. Translators: spoken after a device was renamed in the statistics
-#: addon/globalPlugins/btBatterytics.py:3054
-msgid "Renamed"
-msgstr "Перейменовано"
-
-#. Translators: spoken after the low battery alert level of a device was chosen
-#: addon/globalPlugins/btBatterytics.py:3080
-msgid "Alert level set"
-msgstr "Поріг сповіщення встановлено"
-
-#: addon/globalPlugins/btBatterytics.py:3087
-msgid "Battery level &drops"
-msgstr "Зниження заряду (&D)"
-
-#: addon/globalPlugins/btBatterytics.py:3088
-msgid "Device &connects"
-msgstr "Підключення пристрою (&C)"
-
-#: addon/globalPlugins/btBatterytics.py:3089
-msgid "Device d&isconnects"
-msgstr "Відключення пристрою (&I)"
-
-#: addon/globalPlugins/btBatterytics.py:3096
-msgid "Low battery &level..."
-msgstr "Поріг низького заряду... (&L)"
-
-#. Translators: item of the Alerts menu of a device in the statistics: opens the charging case dialog
-#: addon/globalPlugins/btBatterytics.py:3099
-msgid "C&harging case..."
-msgstr "Зарядний футляр... (&H)"
-
-#. Translators: spoken after turning an alert of a device on or off
-#: addon/globalPlugins/btBatterytics.py:3115
-msgid "Level drop alert on"
-msgstr "Сповіщення про зниження заряду ввімкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3115
-msgid "Level drop alert off"
-msgstr "Сповіщення про зниження заряду вимкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3116
-msgid "Connect alert on"
-msgstr "Сповіщення про підключення ввімкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3116
-msgid "Connect alert off"
-msgstr "Сповіщення про підключення вимкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3117
-msgid "Disconnect alert on"
-msgstr "Сповіщення про відключення ввімкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3117
-msgid "Disconnect alert off"
-msgstr "Сповіщення про відключення вимкнено"
-
-#. Translators: spoken after the charging case of a device was set in the statistics
-#: addon/globalPlugins/btBatterytics.py:3144
-msgid "Charging case saved"
-msgstr "Налаштування зарядного футляра збережено"
-
-#. Translators: spoken when marking the case as charged for a device that has no charging case alert
-#: addon/globalPlugins/btBatterytics.py:3165
-msgid "The charging case alert is off for this device"
-msgstr "Сповіщення про зарядний футляр для цього пристрою вимкнено"
-
-#. Translators: spoken after the charging case of a device was marked as charged
-#. Translators: spoken after the user said that the charging case was charged
-#: addon/globalPlugins/btBatterytics.py:3170
-#: addon/globalPlugins/btBatterytics.py:3941
-msgid "Case marked as charged"
-msgstr "Футляр позначено як заряджений"
-
-#. Translators: spoken after the usual recharge level of a device was set (or turned off) in the statistics
-#: addon/globalPlugins/btBatterytics.py:3189
-msgid "Recharge level saved"
-msgstr "Рівень підзаряджання збережено"
-
-#: addon/globalPlugins/btBatterytics.py:3189
-msgid "Recharge level off"
-msgstr "Рівень підзаряджання вимкнено"
-
-#. Translators: spoken after choosing how the time of a device is counted
-#: addon/globalPlugins/btBatterytics.py:3202
-msgid "Counting elapsed time"
-msgstr "Враховується минулий час"
-
-#: addon/globalPlugins/btBatterytics.py:3202
-msgid "Counting connected time"
-msgstr "Враховується час підключення"
-
-#. Translators: spoken after choosing whether the connection time of a device is measured
-#: addon/globalPlugins/btBatterytics.py:3224
-msgid "Measuring on"
-msgstr "Вимірювання ввімкнено"
-
-#: addon/globalPlugins/btBatterytics.py:3224
-msgid "Measuring off"
-msgstr "Вимірювання вимкнено"
-
-#. Translators: what the Export menu exports, one choice is checked
-#: addon/globalPlugins/btBatterytics.py:3230
-#, python-brace-format
-msgid "Selected rows ({count})"
-msgstr "Вибрані рядки ({count})"
-
-#: addon/globalPlugins/btBatterytics.py:3231
-msgid "Current device"
-msgstr "Поточний пристрій"
-
-#: addon/globalPlugins/btBatterytics.py:3232
-msgid "All rows"
-msgstr "Усі рядки"
-
-#. Translators: a check box item of the Export menu. When checked, exports have extra columns with
-#. exact values (seconds, percent, ISO dates) and the identity of the device.
-#: addon/globalPlugins/btBatterytics.py:3241
-msgid "Include &detailed values"
-msgstr "Додавати докладні значення (&D)"
-
-#: addon/globalPlugins/btBatterytics.py:3245
-msgid "&Copy to clipboard as"
-msgstr "Копіювати до буфера обміну як (&C)"
-
-#: addon/globalPlugins/btBatterytics.py:3245
-msgid "&Save to a file as"
-msgstr "Зберегти у файл як (&S)"
-
-#. Translators: an item of the Export menu: make an HTML report and open it in the web browser
-#: addon/globalPlugins/btBatterytics.py:3261
-msgid "&Open as an HTML report in the browser"
-msgstr "Відкрити HTML-звіт у браузері (&O)"
-
-#: addon/globalPlugins/btBatterytics.py:3277
-msgid "Summary per device"
-msgstr "Зведення за пристроями"
-
-#. Translators: spoken when there is nothing to export
-#: addon/globalPlugins/btBatterytics.py:3305
-#: addon/globalPlugins/btBatterytics.py:3346
-msgid "Nothing to export"
-msgstr "Немає даних для експорту"
-
-#. Translators: spoken after the statistics were copied to the clipboard
-#: addon/globalPlugins/btBatterytics.py:3311
-#, python-brace-format
-msgid "Copied {count} rows"
-msgstr "Скопійовано рядків: {count}"
-
-#: addon/globalPlugins/btBatterytics.py:3313
-#: addon/globalPlugins/btBatterytics.py:3378
-#: addon/globalPlugins/btBatterytics.py:4176
-msgid "Failed to copy to clipboard."
-msgstr "Не вдалося скопіювати до буфера обміну."
-
-#. Translators: title of the dialog to choose the file of an export
-#: addon/globalPlugins/btBatterytics.py:3318
-msgid "Save statistics"
-msgstr "Зберегти статистику"
-
-#. Translators: spoken after the statistics were saved to a file
-#: addon/globalPlugins/btBatterytics.py:3328
-#, python-brace-format
-msgid "Saved {count} rows"
-msgstr "Збережено рядків: {count}"
-
-#. Translators: spoken when saving the statistics to a file failed
-#: addon/globalPlugins/btBatterytics.py:3338
-msgid "Failed to save the file."
-msgstr "Не вдалося зберегти файл."
-
-#. Translators: spoken when the HTML report could not be opened in the browser
-#: addon/globalPlugins/btBatterytics.py:3356
-msgid "Failed to open the report."
-msgstr "Не вдалося відкрити звіт."
-
-#. Translators: spoken after copying everything about a device from the statistics
-#: addon/globalPlugins/btBatterytics.py:3381
-msgid "Device copied"
-msgstr "Дані пристрою скопійовано"
-
-#. Translators: spoken after copying a row of the statistics
-#: addon/globalPlugins/btBatterytics.py:3384
-msgid "Row copied"
-msgstr "Рядок скопійовано"
-
-#. Translators: first line of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3419
-#, python-brace-format
-msgid "Device: {name}"
-msgstr "Пристрій: {name}"
-
-#. Translators: line of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3425
-#, python-brace-format
-msgid "Devices to delete with all their data: {count}"
-msgstr "Пристроїв для видалення з усіма даними: {count}"
-
-#. Translators: line of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3428
-#, python-brace-format
-msgid "Current cycles to restart from zero: {count}"
-msgstr "Поточних циклів для перезапуску з нуля: {count}"
-
-#. Translators: line of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3431
-#, python-brace-format
-msgid "Finished cycles to delete: {count}"
-msgstr "Завершених циклів для видалення: {count}"
-
-#. Translators: end of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3433
-msgid "This cannot be undone. Continue?"
-msgstr "Цю дію неможливо скасувати. Продовжити?"
-
-#. Translators: title of the question before deleting statistics
-#: addon/globalPlugins/btBatterytics.py:3437
-msgid "Confirm deletion"
-msgstr "Підтвердити видалення"
-
-#. Translators: spoken after statistics were deleted
-#: addon/globalPlugins/btBatterytics.py:3451
-msgid "Deleted"
-msgstr "Видалено"
-
-#: addon/globalPlugins/btBatterytics.py:3468
-msgid "No battery statistics have been recorded yet."
-msgstr "Статистику батарей ще не записано."
-
-#: addon/globalPlugins/btBatterytics.py:3575
-msgid "Report &connected devices"
-msgstr "Повідомляти про підключені пристрої (&C)"
-
-#: addon/globalPlugins/btBatterytics.py:3582
-msgid "Report &disconnected devices"
-msgstr "Повідомляти про відключені пристрої (&D)"
-
-#: addon/globalPlugins/btBatterytics.py:3589
-msgid "Report &unknown status devices"
-msgstr "Повідомляти про пристрої з невідомим станом (&U)"
-
-#: addon/globalPlugins/btBatterytics.py:3597
-msgid "Show connection &type (Classic / LE)"
-msgstr "Показувати тип підключення (Classic / LE) (&T)"
-
-#: addon/globalPlugins/btBatterytics.py:3604
-msgid "Show connection &duration"
-msgstr "Показувати тривалість підключення (&D)"
-
-#: addon/globalPlugins/btBatterytics.py:3614
-msgid ""
-"Speak &total connection time since the last recharge (unchecked: current "
-"connection only)"
-msgstr "Промовляти загальний час підключення від останнього заряджання (не позначено: лише поточне підключення) (&T)"
-
-#: addon/globalPlugins/btBatterytics.py:3624
-msgid "Show the charging case estimate in the &report"
-msgstr "Показувати оцінку зарядного футляра у звіті (&R)"
-
-#: addon/globalPlugins/btBatterytics.py:3628
-msgid "&View battery statistics..."
-msgstr "Переглянути статистику батарей... (&V)"
-
-#: addon/globalPlugins/btBatterytics.py:3631
-msgid "Keep at most this many finished cycles per &device:"
-msgstr "Максимум завершених циклів на пристрій (&D):"
-
-#: addon/globalPlugins/btBatterytics.py:3639
-msgid "Delete finished cycles older than this many &days (0 keeps them all):"
-msgstr "Видаляти завершені цикли, старші за вказану кількість днів (0 — зберігати всі) (&D):"
-
-#: addon/globalPlugins/btBatterytics.py:3648
-msgid "Enable &low battery alert (default for all devices)"
-msgstr "Увімкнути сповіщення про низький заряд (типово для всіх пристроїв) (&L)"
-
-#: addon/globalPlugins/btBatterytics.py:3655
-msgid "Default low battery &threshold for devices (percent):"
-msgstr "Типовий поріг низького заряду пристроїв (відсотки) (&T):"
-
-#. --- How alerts are given: the low battery alert, the level drop alerts and the connection alerts ---
-#: addon/globalPlugins/btBatterytics.py:3664
-msgid "Alert &methods (for all alerts):"
-msgstr "Способи сповіщення (для всіх сповіщень) (&M):"
-
-#: addon/globalPlugins/btBatterytics.py:3669
-msgid "Speak the alert"
-msgstr "Промовляти сповіщення"
-
-#: addon/globalPlugins/btBatterytics.py:3670
-msgid "Play a double beep"
-msgstr "Відтворювати подвійний сигнал"
-
-#: addon/globalPlugins/btBatterytics.py:3671
-msgid "Play the sound of the alert (a .wav file in the sounds folder)"
-msgstr "Відтворювати звук сповіщення (файл .wav у папці sounds)"
-
-#. Translators: label of a button in the settings that opens the folder with the sound files of the alerts
-#: addon/globalPlugins/btBatterytics.py:3684
-msgid "&Browse sound folder..."
-msgstr "Відкрити папку звуків... (&B)"
-
-#: addon/globalPlugins/btBatterytics.py:3689
-msgid ""
-"Level drop alerts: alert each time the battery drops by this many &points:"
-msgstr "Сповіщення про зниження заряду: сповіщати за кожного зниження на вказану кількість відсоткових пунктів (&P):"
-
-#: addon/globalPlugins/btBatterytics.py:3699
-msgid ""
-"Check for device connection changes every this many &seconds (for the "
-"connect and disconnect alerts):"
-msgstr "Інтервал перевірки змін підключення пристроїв у секундах (для сповіщень про підключення та відключення) (&S):"
-
-#. Translators: spoken when the folder with the sound files of the alerts could not be opened
-#: addon/globalPlugins/btBatterytics.py:3725
-msgid "Failed to open the sounds folder."
-msgstr "Не вдалося відкрити папку звуків."
-
-#: addon/globalPlugins/btBatterytics.py:3877
+#: addon/globalPlugins/btBatterytics/__init__.py:173
 #, python-brace-format
 msgid "{name} connected"
 msgstr "{name} підключено"
 
-#: addon/globalPlugins/btBatterytics.py:3879
+#: addon/globalPlugins/btBatterytics/__init__.py:175
 #, python-brace-format
 msgid "{name} disconnected"
 msgstr "{name} відключено"
 
-#: addon/globalPlugins/btBatterytics.py:3899
+#: addon/globalPlugins/btBatterytics/__init__.py:195
 #, python-brace-format
 msgid "{name} battery low: {battery}%"
 msgstr "{name}, низький заряд: {battery}%"
 
-#: addon/globalPlugins/btBatterytics.py:3930
+#: addon/globalPlugins/btBatterytics/__init__.py:226
 #, python-brace-format
 msgid ""
 "Did you charge the charging case of {name}?\n"
 "\n"
-"The case was estimated to be nearly empty, and the earbuds have been "
-"recharged since. Choose Yes to count the charges of the case from zero "
-"again, or No to keep counting."
-msgstr "Ви зарядили зарядний футляр {name}?\n\nЗа оцінкою, футляр був майже розряджений, а відтоді навушники було заряджено. Виберіть «Так», щоб знову рахувати використані заряджання футляра з нуля, або «Ні», щоб продовжити підрахунок."
+"The case was estimated to be nearly empty, and the earbuds have been recharged since. Choose Yes to count the charges of the case from zero again, or No to keep counting."
+msgstr ""
+"Ви зарядили зарядний футляр {name}?\n"
+"\n"
+"За оцінкою, футляр був майже розряджений, а відтоді навушники було заряджено. Виберіть «Так», щоб знову рахувати використані заряджання футляра з нуля, або «Ні», щоб продовжити підрахунок."
 
-#: addon/globalPlugins/btBatterytics.py:3975
+#. Translators: title of the question about the charging case
+#: addon/globalPlugins/btBatterytics/__init__.py:231
+#: addon/globalPlugins/btBatterytics/dialogs.py:307
+msgid "Charging case"
+msgstr "Зарядний футляр"
+
+#. Translators: spoken after the user said that the charging case was charged
+#. Translators: spoken after the charging case of a device was marked as
+#. charged
+#: addon/globalPlugins/btBatterytics/__init__.py:237
+#: addon/globalPlugins/btBatterytics/statswindow.py:778
+msgid "Case marked as charged"
+msgstr "Футляр позначено як заряджений"
+
+#: addon/globalPlugins/btBatterytics/__init__.py:271
 #, python-brace-format
 msgid ""
 "{name} charging case may be nearly empty, charges left: about {count}. "
 "Charge it together with the earbuds."
-msgstr "Зарядний футляр {name} може бути майже розряджений, залишилося заряджань: приблизно {count}. Зарядіть його разом із навушниками."
+msgstr ""
+"Зарядний футляр {name} може бути майже розряджений, залишилося заряджань: "
+"приблизно {count}. Зарядіть його разом із навушниками."
 
-#: addon/globalPlugins/btBatterytics.py:4004
-#: addon/globalPlugins/btBatterytics.py:4096
+#: addon/globalPlugins/btBatterytics/__init__.py:300
+#: addon/globalPlugins/btBatterytics/__init__.py:394
 #, python-brace-format
 msgid "{name} battery {battery}%"
 msgstr "{name}, заряд {battery}%"
 
 #. Translators: Title of the low battery alert dialog
-#: addon/globalPlugins/btBatterytics.py:4017
+#: addon/globalPlugins/btBatterytics/__init__.py:314
 msgid "Bluetooth Battery Low"
 msgstr "Низький заряд батареї Bluetooth"
 
-#: addon/globalPlugins/btBatterytics.py:4090
+#: addon/globalPlugins/btBatterytics/__init__.py:388
 #, python-brace-format
 msgid "{name} ({conn_type}) battery {battery}%"
 msgstr "{name} ({conn_type}), заряд {battery}%"
 
-#. Translators: label shown before the time since the last recharge, e.g. 'since the last recharge 12 days'
-#: addon/globalPlugins/btBatterytics.py:4109
+#. Translators: appended to a device line when its audio output is muted, e.g.
+#. 'Rose battery 85%, volume muted'
+#: addon/globalPlugins/btBatterytics/__init__.py:399
+#, python-brace-format
+msgid "{device_info}, volume muted"
+msgstr "{device_info}, гучність: звук вимкнено"
+
+#. Translators: appended to a device line, e.g. 'Rose battery 85%, volume 40%'
+#: addon/globalPlugins/btBatterytics/__init__.py:402
+#, python-brace-format
+msgid "{device_info}, volume {volume}%"
+msgstr "{device_info}, гучність {volume}%"
+
+#. Translators: label shown before connection duration, e.g. 'connected 43
+#. min'
+#. Translators: connection status shown in the statistics
+#: addon/globalPlugins/btBatterytics/__init__.py:409
+#: addon/globalPlugins/btBatterytics/stats.py:609
+msgid "connected"
+msgstr "підключено"
+
+#. Translators: label shown before the time since the last recharge, e.g.
+#. 'since the last recharge 12 days'
+#: addon/globalPlugins/btBatterytics/__init__.py:415
 msgid "since the last recharge"
 msgstr "від останнього заряджання"
 
-#. Translators: appended to a device line, e.g. 'FIIO EH11 battery 85% (connected 43 min)'
-#: addon/globalPlugins/btBatterytics.py:4122
+#. Translators: appended to a device line, e.g. 'FIIO EH11 battery 85%
+#. (connected 43 min)'
+#: addon/globalPlugins/btBatterytics/__init__.py:428
 #, python-brace-format
 msgid "{device_info} ({connected_label} {duration})"
 msgstr "{device_info} ({connected_label} {duration})"
 
-#. Translators: appended to a device line. {count} is a number of charges, for example 2.2
-#: addon/globalPlugins/btBatterytics.py:4133
+#. Translators: appended to a device line. {count} is a number of charges, for
+#. example 2.2
+#: addon/globalPlugins/btBatterytics/__init__.py:439
 #, python-brace-format
 msgid "{device_info} (case charges left: about {count})"
 msgstr "{device_info} (заряджань у футлярі залишилося: приблизно {count})"
 
-#: addon/globalPlugins/btBatterytics.py:4159
+#: addon/globalPlugins/btBatterytics/__init__.py:462
+#: addon/globalPlugins/btBatterytics/statswindow.py:631
+msgid "Bluetooth battery detection failed."
+msgstr "Не вдалося визначити заряд батарей Bluetooth."
+
+#: addon/globalPlugins/btBatterytics/__init__.py:473
 msgid "No Bluetooth battery information is available."
 msgstr "Немає доступної інформації про заряд батарей Bluetooth."
 
-#: addon/globalPlugins/btBatterytics.py:4164
+#: addon/globalPlugins/btBatterytics/__init__.py:478
 msgid "No matching Bluetooth devices found based on your settings."
-msgstr "Пристроїв Bluetooth, що відповідають вашим налаштуванням, не знайдено."
+msgstr ""
+"Пристроїв Bluetooth, що відповідають вашим налаштуванням, не знайдено."
 
-#: addon/globalPlugins/btBatterytics.py:4174
+#: addon/globalPlugins/btBatterytics/__init__.py:488
 msgid "Battery report copied to clipboard."
 msgstr "Звіт про батареї скопійовано до буфера обміну."
 
+#: addon/globalPlugins/btBatterytics/__init__.py:490
+#: addon/globalPlugins/btBatterytics/statswindow.py:950
+#: addon/globalPlugins/btBatterytics/statswindow.py:1019
+msgid "Failed to copy to clipboard."
+msgstr "Не вдалося скопіювати до буфера обміну."
+
 #. Translators: description shown in NVDA Input Gestures dialog
-#: addon/globalPlugins/btBatterytics.py:4184
+#: addon/globalPlugins/btBatterytics/__init__.py:494
 msgid "Open the Bluetooth battery statistics."
 msgstr "Відкрити статистику батарей Bluetooth."
 
-#: addon/globalPlugins/btBatterytics.py:4195
+#: addon/globalPlugins/btBatterytics/__init__.py:505
 msgid ""
 "Press once to report battery, twice to copy to clipboard, three times to "
 "open settings."
-msgstr "Натисніть один раз для звіту про батареї, двічі для копіювання до буфера обміну, тричі для відкриття налаштувань."
+msgstr ""
+"Натисніть один раз для звіту про батареї, двічі для копіювання до буфера "
+"обміну, тричі для відкриття налаштувань."
+
+#: addon/globalPlugins/btBatterytics/stats.py:36
+#: addon/globalPlugins/btBatterytics/stats.py:80
+#, python-brace-format
+msgid "{days} days"
+msgstr "{days} дн."
+
+#. Translators: duration in minutes only, e.g. '45 min'
+#: addon/globalPlugins/btBatterytics/stats.py:42
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} хв"
+
+#. Translators: duration in whole hours only, e.g. '2 hr'
+#: addon/globalPlugins/btBatterytics/stats.py:45
+#, python-brace-format
+msgid "{hours} hr"
+msgstr "{hours} год"
+
+#. Translators: duration in hours and minutes, e.g. '1 hr 25 min'
+#: addon/globalPlugins/btBatterytics/stats.py:47
+#, python-brace-format
+msgid "{hours} hr {minutes} min"
+msgstr "{hours} год {minutes} хв"
+
+#. Translators: an audio volume in percent, for example '45%'
+#: addon/globalPlugins/btBatterytics/stats.py:65
+#, python-brace-format
+msgid "{volume}%"
+msgstr "{volume}%"
+
+#. Translators: battery level range of one cycle, from the level at its start
+#. to the lowest level, e.g. '100% to 23%'
+#: addon/globalPlugins/btBatterytics/stats.py:72
+#, python-brace-format
+msgid "{start}% to {end}%"
+msgstr "від {start}% до {end}%"
+
+#. Translators: battery life trend, recent cycles are about as long as earlier
+#. ones
+#: addon/globalPlugins/btBatterytics/stats.py:147
+msgid "stable"
+msgstr "стабільно"
+
+#. Translators: battery life trend, recent cycles are shorter than earlier
+#. ones, e.g. '12% shorter'
+#: addon/globalPlugins/btBatterytics/stats.py:151
+#, python-format, python-brace-format
+msgid "{percent}% shorter"
+msgstr "на {percent}% коротше"
+
+#. Translators: battery life trend, recent cycles are longer than earlier
+#. ones, e.g. '8% longer'
+#: addon/globalPlugins/btBatterytics/stats.py:153
+#, python-format, python-brace-format
+msgid "{percent}% longer"
+msgstr "на {percent}% довше"
+
+#. Translators: battery points used per day, for devices that drain slowly,
+#. for example '7.2%/day'
+#: addon/globalPlugins/btBatterytics/stats.py:203
+#, python-brace-format
+msgid "{rate}%/day"
+msgstr "{rate}%/день"
+
+#. Translators: battery points used per hour, for example '4.5%/hr'
+#: addon/globalPlugins/btBatterytics/stats.py:205
+#, python-brace-format
+msgid "{rate}%/hr"
+msgstr "{rate}%/год"
+
+#. Translators: the low battery alert of a device and its level, for example
+#. 'low battery 20%'
+#: addon/globalPlugins/btBatterytics/stats.py:226
+#, python-brace-format
+msgid "low battery {level}%"
+msgstr "низький заряд {level}%"
+
+#. Translators: the level drop alert of a device is on, in the list of its
+#. alerts
+#: addon/globalPlugins/btBatterytics/stats.py:229
+msgid "level drop"
+msgstr "зниження заряду"
+
+#. Translators: the connect alert of a device is on, in the list of its alerts
+#: addon/globalPlugins/btBatterytics/stats.py:232
+msgid "connect"
+msgstr "підключення"
+
+#. Translators: the disconnect alert of a device is on, in the list of its
+#. alerts
+#: addon/globalPlugins/btBatterytics/stats.py:235
+msgid "disconnect"
+msgstr "відключення"
+
+#. Translators: the charging case alert of a device is on, in the list of its
+#. alerts
+#: addon/globalPlugins/btBatterytics/stats.py:238
+msgid "charging case"
+msgstr "зарядний футляр"
+
+#. Translators: a device has no alert, in the summary list
+#: addon/globalPlugins/btBatterytics/stats.py:240
+msgid "none"
+msgstr "немає"
+
+#. Translators: how the time of a cycle was counted: the time since the last
+#. recharge
+#. (for devices that are not always connected), or the time the device was
+#. connected
+#: addon/globalPlugins/btBatterytics/stats.py:260
+msgid "elapsed time"
+msgstr "минулий час"
+
+#: addon/globalPlugins/btBatterytics/stats.py:260
+msgid "connected time"
+msgstr "час підключення"
+
+#: addon/globalPlugins/btBatterytics/stats.py:356
+#: addon/globalPlugins/btBatterytics/stats.py:381
+msgid "Device"
+msgstr "Пристрій"
+
+#: addon/globalPlugins/btBatterytics/stats.py:357
+msgid "Status"
+msgstr "Стан"
+
+#: addon/globalPlugins/btBatterytics/stats.py:358
+msgid "Measuring"
+msgstr "Вимірювання"
+
+#: addon/globalPlugins/btBatterytics/stats.py:359
+msgid "Alerts"
+msgstr "Сповіщення"
+
+#. Translators: names of the two statistics lists, used as the title of an
+#. export
+#: addon/globalPlugins/btBatterytics/stats.py:360
+#: addon/globalPlugins/btBatterytics/statswindow.py:914
+msgid "Cycles"
+msgstr "Цикли"
+
+#: addon/globalPlugins/btBatterytics/stats.py:361
+msgid "Average"
+msgstr "Середнє"
+
+#: addon/globalPlugins/btBatterytics/stats.py:362
+msgid "Shortest"
+msgstr "Найкоротший"
+
+#: addon/globalPlugins/btBatterytics/stats.py:363
+msgid "Longest"
+msgstr "Найдовший"
+
+#: addon/globalPlugins/btBatterytics/stats.py:364
+#: addon/globalPlugins/btBatterytics/stats.py:387
+msgid "Full charge (est.)"
+msgstr "Повний заряд (оцінка)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:365
+#: addon/globalPlugins/btBatterytics/stats.py:386
+#: addon/globalPlugins/btBatterytics/stats.py:716
+msgid "Drain rate"
+msgstr "Витрата заряду"
+
+#. Translators: column header of the summary list: the average volume of the
+#. audio output of the device
+#. Translators: column header of the cycle list: the average volume of the
+#. audio output of the device
+#: addon/globalPlugins/btBatterytics/stats.py:367
+#: addon/globalPlugins/btBatterytics/stats.py:389
+msgid "Volume (avg)"
+msgstr "Гучність (серед.)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:368
+msgid "Recharged every"
+msgstr "Інтервал заряджання"
+
+#: addon/globalPlugins/btBatterytics/stats.py:369
+#: addon/globalPlugins/btBatterytics/stats.py:714
+msgid "Last recharge"
+msgstr "Останнє заряджання"
+
+#: addon/globalPlugins/btBatterytics/stats.py:370
+msgid "Trend"
+msgstr "Тенденція"
+
+#: addon/globalPlugins/btBatterytics/stats.py:371
+msgid "Left now (est.)"
+msgstr "Залишилося зараз (оцінка)"
+
+#. Translators: column headers of the summary list: the charges of the
+#. charging case of earbuds
+#: addon/globalPlugins/btBatterytics/stats.py:373
+msgid "Case used (charges, est.)"
+msgstr "Футляр: використано (заряджань, оцінка)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:374
+msgid "Case left (charges, est.)"
+msgstr "Футляр: залишилося (заряджань, оцінка)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:382
+msgid "Cycle"
+msgstr "Цикл"
+
+#: addon/globalPlugins/btBatterytics/stats.py:383
+msgid "State"
+msgstr "Стан розгортання"
+
+#: addon/globalPlugins/btBatterytics/stats.py:384
+msgid "Duration"
+msgstr "Тривалість"
+
+#: addon/globalPlugins/btBatterytics/stats.py:385
+msgid "Battery"
+msgstr "Батарея"
+
+#: addon/globalPlugins/btBatterytics/stats.py:390
+msgid "Ended"
+msgstr "Завершено"
+
+#. Translators: column header of the cycle list: how the time of the cycle was
+#. counted
+#: addon/globalPlugins/btBatterytics/stats.py:392
+msgid "Time counted"
+msgstr "Спосіб обліку часу"
+
+#. Translators: column header of the cycle list: the note that the user wrote
+#. for the cycle
+#: addon/globalPlugins/btBatterytics/stats.py:394
+msgid "Note"
+msgstr "Нотатка"
+
+#: addon/globalPlugins/btBatterytics/stats.py:401
+#: addon/globalPlugins/btBatterytics/stats.py:432
+msgid "Device ID"
+msgstr "ID пристрою"
+
+#: addon/globalPlugins/btBatterytics/stats.py:402
+#: addon/globalPlugins/btBatterytics/stats.py:433
+msgid "Device name"
+msgstr "Назва пристрою"
+
+#: addon/globalPlugins/btBatterytics/stats.py:403
+#: addon/globalPlugins/btBatterytics/stats.py:434
+msgid "Alias"
+msgstr "Псевдонім"
+
+#: addon/globalPlugins/btBatterytics/stats.py:404
+msgid "Battery level (%)"
+msgstr "Рівень заряду (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:405
+msgid "Current cycle (s)"
+msgstr "Поточний цикл (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:406
+msgid "Average (s)"
+msgstr "Середнє (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:407
+msgid "Shortest (s)"
+msgstr "Найкоротший (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:408
+msgid "Longest (s)"
+msgstr "Найдовший (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:409
+#: addon/globalPlugins/btBatterytics/stats.py:439
+msgid "Full charge estimate (s)"
+msgstr "Оцінка повного заряду (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:410
+msgid "Recharge interval (s)"
+msgstr "Інтервал заряджання (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:411
+msgid "Last recharge (ISO 8601)"
+msgstr "Останнє заряджання (ISO 8601)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:412
+msgid "Left now (s)"
+msgstr "Залишилося зараз (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:413
+#: addon/globalPlugins/btBatterytics/stats.py:441
+msgid "Drain rate (points/hour)"
+msgstr "Витрата (відсоткових пунктів/годину)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:414
+msgid "Alert level (%)"
+msgstr "Поріг сповіщення (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:415
+msgid "Level drop alert"
+msgstr "Сповіщення про зниження заряду"
+
+#: addon/globalPlugins/btBatterytics/stats.py:416
+msgid "Connect alert"
+msgstr "Сповіщення про підключення"
+
+#: addon/globalPlugins/btBatterytics/stats.py:417
+msgid "Disconnect alert"
+msgstr "Сповіщення про відключення"
+
+#. Translators: extra column headers of the exports with detailed values
+#. (charges of the charging case)
+#: addon/globalPlugins/btBatterytics/stats.py:419
+msgid "Case used (charges)"
+msgstr "Футляр: використано (заряджань)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:420
+msgid "Case capacity (charges)"
+msgstr "Місткість футляра (заряджань)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:421
+msgid "Case left (charges)"
+msgstr "Футляр: залишилося (заряджань)"
+
+#. Translators: extra column header of the exports with detailed values
+#: addon/globalPlugins/btBatterytics/stats.py:423
+msgid "Recharge level (%)"
+msgstr "Рівень підзаряджання (%)"
+
+#. Translators: extra column header of the exports with detailed values
+#. Translators: extra column headers of the exports with detailed values
+#: addon/globalPlugins/btBatterytics/stats.py:425
+#: addon/globalPlugins/btBatterytics/stats.py:443
+msgid "Average volume (%)"
+msgstr "Середня гучність (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:435
+msgid "Duration (s)"
+msgstr "Тривалість (с)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:436
+msgid "Battery at start (%)"
+msgstr "Початковий заряд (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:437
+msgid "Lowest battery (%)"
+msgstr "Мінімальний заряд (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:438
+msgid "Battery used (points)"
+msgstr "Використано (відсоткових пунктів)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:440
+msgid "Ended (ISO 8601)"
+msgstr "Завершено (ISO 8601)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:444
+msgid "Lowest volume (%)"
+msgstr "Найменша гучність (%)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:445
+msgid "Highest volume (%)"
+msgstr "Найбільша гучність (%)"
+
+#. Translators: value in the 'Cycle' column for the cycle that has not
+#. finished yet
+#: addon/globalPlugins/btBatterytics/stats.py:484
+msgid "current"
+msgstr "поточний"
+
+#. Translators: state of a device in the cycle list, its finished cycles are
+#. shown
+#: addon/globalPlugins/btBatterytics/stats.py:580
+msgid "expanded"
+msgstr "розгорнуто"
+
+#. Translators: state of a device in the cycle list, its finished cycles are
+#. hidden
+#: addon/globalPlugins/btBatterytics/stats.py:583
+msgid "collapsed"
+msgstr "згорнуто"
+
+#: addon/globalPlugins/btBatterytics/stats.py:597
+msgid "off"
+msgstr "вимкнено"
+
+#: addon/globalPlugins/btBatterytics/stats.py:598
+msgid "on, elapsed time"
+msgstr "увімкнено, минулий час"
+
+#: addon/globalPlugins/btBatterytics/stats.py:598
+msgid "on"
+msgstr "увімкнено"
+
+#. Translators: the level at which a device is usually recharged, in the
+#. summary list, e.g. 'recharge at 70%'
+#: addon/globalPlugins/btBatterytics/stats.py:601
+#, python-brace-format
+msgid "recharge at {level}%"
+msgstr "заряджання при {level}%"
+
+#. Translators: connection status shown in the statistics
+#: addon/globalPlugins/btBatterytics/stats.py:612
+msgid "unknown"
+msgstr "невідомо"
+
+#. Translators: connection status shown in the statistics
+#: addon/globalPlugins/btBatterytics/stats.py:615
+msgid "disconnected"
+msgstr "відключено"
+
+#. Translators: ways to sort the devices of the statistics, in the Sort menu
+#: addon/globalPlugins/btBatterytics/stats.py:709
+msgid "Report order (connected first)"
+msgstr "Порядок звіту (спочатку підключені)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:710
+msgid "Name"
+msgstr "Назва"
+
+#: addon/globalPlugins/btBatterytics/stats.py:711
+msgid "Number of cycles"
+msgstr "Кількість циклів"
+
+#: addon/globalPlugins/btBatterytics/stats.py:712
+msgid "Average time"
+msgstr "Середній час"
+
+#: addon/globalPlugins/btBatterytics/stats.py:713
+msgid "Full charge estimate"
+msgstr "Оцінка повного заряду"
+
+#: addon/globalPlugins/btBatterytics/stats.py:715
+msgid "Current cycle time"
+msgstr "Час поточного циклу"
+
+#. Translators: a way to sort the devices in the Sort menu: the user moves
+#. them with Control+Shift+Up or Down
+#: addon/globalPlugins/btBatterytics/stats.py:718
+msgid "Manual (Control+Shift+Up or Down moves a device)"
+msgstr "Вручну (Control+Shift+стрілка вгору або вниз переміщує пристрій)"
+
+#. Translators: ways to sort the finished cycles of each device, in the Sort
+#. menu
+#: addon/globalPlugins/btBatterytics/stats.py:725
+msgid "Newest first"
+msgstr "Спочатку найновіші"
+
+#: addon/globalPlugins/btBatterytics/stats.py:726
+msgid "Oldest first"
+msgstr "Спочатку найстаріші"
+
+#: addon/globalPlugins/btBatterytics/stats.py:727
+msgid "Longest first"
+msgstr "Спочатку найдовші"
+
+#: addon/globalPlugins/btBatterytics/stats.py:728
+msgid "Shortest first"
+msgstr "Спочатку найкоротші"
+
+#. Translators: a way to sort the finished cycles in the Sort menu: the user
+#. moves them with Control+Shift+Up or Down
+#: addon/globalPlugins/btBatterytics/stats.py:730
+msgid "Manual (Control+Shift+Up or Down moves a cycle)"
+msgstr "Вручну (Control+Shift+стрілка вгору або вниз переміщує цикл)"
+
+#. Translators: file formats in the Export menu of the statistics
+#: addon/globalPlugins/btBatterytics/stats.py:778
+msgid "Plain text"
+msgstr "Звичайний текст"
+
+#: addon/globalPlugins/btBatterytics/stats.py:779
+msgid "Markdown table"
+msgstr "Таблиця Markdown"
+
+#: addon/globalPlugins/btBatterytics/stats.py:780
+msgid "CSV"
+msgstr "CSV"
+
+#: addon/globalPlugins/btBatterytics/stats.py:781
+msgid "Tab-separated values (for spreadsheets)"
+msgstr "Значення, розділені табуляцією (для електронних таблиць)"
+
+#: addon/globalPlugins/btBatterytics/stats.py:782
+msgid "JSON"
+msgstr "JSON"
+
+#: addon/globalPlugins/btBatterytics/stats.py:783
+msgid "HTML table"
+msgstr "Таблиця HTML"
+
+#: addon/globalPlugins/btBatterytics/stats.py:802
+#, no-python-format
+msgid ""
+"Battery levels are the ones Windows reports for the device. Some devices "
+"report them in steps of 10% or more."
+msgstr ""
+"Рівні заряду — це рівні, які Windows повідомляє для пристрою. Деякі пристрої"
+" повідомляють їх кроками по 10% і більше."
+
+#: addon/globalPlugins/btBatterytics/stats.py:805
+#, python-brace-format
+msgid ""
+"Times are connected times, unless the Time counted column says elapsed time."
+" Gaps of more than {gap} minutes between two checks (for example while the "
+"computer sleeps) are not counted, and cycles shorter than {minimum} minutes "
+"are not saved."
+msgstr ""
+"Час — це час підключення, якщо лише стовпець «Спосіб обліку часу» не вказує "
+"на минулий час. Проміжки понад {gap} хв між двома перевірками (наприклад, "
+"поки комп'ютер спить) не враховуються, а цикли коротші за {minimum} хв не "
+"зберігаються."
+
+#: addon/globalPlugins/btBatterytics/stats.py:810
+#, python-brace-format
+msgid ""
+"A recharge is detected when the level rises at least {points} points above "
+"the lowest level of the cycle. The lowest level counts when it is read twice"
+" in a row, so a dip that comes back at once is ignored."
+msgstr ""
+"Заряджання визначається, коли рівень щонайменше на {points} пунктів вищий за"
+" мінімальний рівень циклу. Мінімальний рівень зараховується, коли його "
+"прочитано двічі поспіль, тому провал, що одразу повертається, ігнорується."
+
+#: addon/globalPlugins/btBatterytics/stats.py:815
+msgid ""
+"The first cycle of a device may be shorter than the real one, because "
+"counting starts when the device is first seen, at any battery level."
+msgstr ""
+"Перший цикл пристрою може бути коротшим за справжній, бо відлік починається,"
+" коли пристрій уперше помічено, за будь-якого рівня заряду."
+
+#: addon/globalPlugins/btBatterytics/stats.py:819
+#, python-brace-format
+msgid ""
+"The estimates (full charge, time left) are extrapolated from the battery "
+"points used, not measured down to an empty battery. A cycle that used fewer "
+"than {drop} battery points has no estimate ({drop_now} for the cycle in "
+"progress)."
+msgstr ""
+"Оцінки (повний заряд, залишок часу) екстраполюються за використаними "
+"пунктами заряду, а не виміряні до повністю розрядженої батареї. Цикл, у "
+"якому використано менше ніж {drop} пунктів, не має оцінки ({drop_now} для "
+"поточного циклу)."
+
+#: addon/globalPlugins/btBatterytics/stats.py:824
+msgid ""
+"If a usual recharge level is set for a device, its estimates are calculated "
+"down to that level instead of down to 0%."
+msgstr ""
+"Якщо для пристрою задано звичайний рівень заряджання, його оцінки "
+"розраховуються до цього рівня, а не до 0%."
+
+#: addon/globalPlugins/btBatterytics/stats.py:831
+msgid ""
+"The columns of the summary (average, shortest, longest, full charge, trend) "
+"use only the finished cycles whose time was counted the way the device is "
+"counted now."
+msgstr ""
+"Стовпці зведення (середнє, найкоротше, найдовше, повний заряд, тенденція) "
+"використовують лише завершені цикли, час яких враховувався так само, як "
+"пристрій враховується зараз."
+
+#: addon/globalPlugins/btBatterytics/stats.py:838
+msgid ""
+"The Note column holds what the user wrote about the cycle, for example the "
+"conditions of use."
+msgstr ""
+"У стовпці «Нотатка» зберігається те, що користувач написав про цикл, "
+"наприклад умови використання."
+
+#: addon/globalPlugins/btBatterytics/stats.py:844
+msgid ""
+"Volume is the volume that Windows reports for the audio output of the "
+"device, from 0 to 100%, averaged over the time counted in the cycle. Time "
+"while the device was muted counts as 0. It is empty when the volume is known"
+" for less than half of that time, when the device has no audio output, and "
+"for devices that count elapsed time."
+msgstr ""
+"Гучність — це гучність, яку Windows повідомляє для звукового виходу "
+"пристрою, від 0 до 100%, у середньому за час, врахований у циклі. Час із "
+"вимкненим звуком рахується як 0. Значення порожнє, якщо гучність відома менш"
+" ніж для половини цього часу, якщо пристрій не має звукового виходу та для "
+"пристроїв, які враховують минулий час."
+
+#: addon/globalPlugins/btBatterytics/stats.py:850
+#, no-python-format
+msgid ""
+"The volume is read at each check, every few minutes, so short changes can be"
+" missed. An average can also hide changes, for example 20% for half of the "
+"cycle and 80% for the other half."
+msgstr ""
+"Гучність зчитується під час кожної перевірки, раз на кілька хвилин, тому "
+"короткі зміни можуть бути пропущені. Середнє також може приховувати зміни, "
+"наприклад 20% протягом половини циклу та 80% протягом другої половини."
+
+#: addon/globalPlugins/btBatterytics/stats.py:854
+msgid ""
+"It is the volume of Windows, not a sound level at the ear. It can be "
+"compared between cycles of the same device, but not between devices, and not"
+" with the volume used in the tests of a manufacturer."
+msgstr ""
+"Це гучність Windows, а не рівень звуку біля вуха. Її можна порівнювати між "
+"циклами одного пристрою, але не між пристроями й не з гучністю, використаною"
+" у випробуваннях виробника."
+
+#: addon/globalPlugins/btBatterytics/stats.py:858
+msgid ""
+"Other conditions that change battery life (noise cancelling, audio codec, "
+"equalizer, use with other devices, temperature, age of the battery) are not "
+"recorded, except in the notes the user wrote."
+msgstr ""
+"Інші умови, що впливають на тривалість роботи батареї (шумопониження, "
+"аудіокодек, еквалайзер, використання з іншими пристроями, температура, вік "
+"батареї), не записуються, окрім як у нотатках користувача."
+
+#: addon/globalPlugins/btBatterytics/stats.py:865
+msgid ""
+"The lowest and the highest volume are the extremes read while time was "
+"counted and the device was not muted."
+msgstr ""
+"Найменша й найбільша гучність — крайні значення, зчитані, поки час "
+"враховувався і звук пристрою не був вимкнений."
+
+#. Translators: heading of the notes at the end of an export of the statistics
+#: addon/globalPlugins/btBatterytics/stats.py:879
+msgid "Notes"
+msgstr "Примітки"
+
+#. Translators: title of the HTML report of the statistics
+#. Translators: title of the dialog that shows the recorded battery cycles
+#: addon/globalPlugins/btBatterytics/stats.py:931
+#: addon/globalPlugins/btBatterytics/statswindow.py:120
+#: addon/globalPlugins/btBatterytics/statswindow.py:1110
+msgid "Bluetooth battery statistics"
+msgstr "Статистика батарей Bluetooth"
+
+#. Translators: line below the title of the HTML report, with the date and
+#. time
+#: addon/globalPlugins/btBatterytics/stats.py:933
+#, python-brace-format
+msgid "Exported {date}"
+msgstr "Експортовано {date}"
+
+#: addon/globalPlugins/btBatterytics/settings.py:121
+msgid "Report &connected devices"
+msgstr "Повідомляти про підключені пристрої (&C)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:128
+msgid "Report &disconnected devices"
+msgstr "Повідомляти про відключені пристрої (&D)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:135
+msgid "Report &unknown status devices"
+msgstr "Повідомляти про пристрої з невідомим станом (&U)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:143
+msgid "Show the &audio volume of devices"
+msgstr "Показувати гучність пристроїв (&A)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:149
+msgid "Show connection &type (Classic / LE)"
+msgstr "Показувати тип підключення (Classic / LE) (&T)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:156
+msgid "Show connection &duration"
+msgstr "Показувати тривалість підключення (&D)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:166
+msgid ""
+"Speak &total connection time since the last recharge (unchecked: current "
+"connection only)"
+msgstr ""
+"Промовляти загальний час підключення від останнього заряджання (не "
+"позначено: лише поточне підключення) (&T)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:176
+msgid "Show the charging case estimate in the &report"
+msgstr "Показувати оцінку зарядного футляра у звіті (&R)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:180
+msgid "&View battery statistics..."
+msgstr "Переглянути статистику батарей... (&V)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:183
+msgid "Keep at most this many finished cycles per &device:"
+msgstr "Максимум завершених циклів на пристрій (&D):"
+
+#: addon/globalPlugins/btBatterytics/settings.py:191
+msgid "Delete finished cycles older than this many &days (0 keeps them all):"
+msgstr ""
+"Видаляти завершені цикли, старші за вказану кількість днів (0 — зберігати "
+"всі) (&D):"
+
+#: addon/globalPlugins/btBatterytics/settings.py:201
+msgid "Record detailed battery r&eadings (a file for each device)"
+msgstr ""
+"Записувати докладні показання батареї (окремий файл для кожного пристрою) "
+"(&E)"
+
+#. Translators: label of a field in the settings: how long the detailed
+#. readings are kept
+#: addon/globalPlugins/btBatterytics/settings.py:208
+msgid ""
+"Delete detailed readings &older than this many days (0 keeps them all):"
+msgstr ""
+"Видаляти докладні показання, старші за вказану кількість днів (0 — зберігати"
+" все) (&O):"
+
+#. Translators: a size in kilobytes, for example '12 KB'
+#: addon/globalPlugins/btBatterytics/settings.py:218
+#, python-brace-format
+msgid "{size} KB"
+msgstr "{size} КБ"
+
+#. Translators: a size in megabytes, for example '1.5 MB'
+#: addon/globalPlugins/btBatterytics/settings.py:221
+#, python-brace-format
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#. Translators: line in the settings. {size} is the size of the files of the
+#. detailed readings, e.g. '12 KB'
+#: addon/globalPlugins/btBatterytics/settings.py:224
+#, python-brace-format
+msgid "Space used by the detailed readings: {size}"
+msgstr "Місце, зайняте докладними показаннями: {size}"
+
+#. Translators: label of a button in the settings that opens the folder with
+#. the data of the add-on
+#: addon/globalPlugins/btBatterytics/settings.py:228
+msgid "Open the data &folder..."
+msgstr "Відкрити папку даних... (&F)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:233
+msgid "Enable &low battery alert (default for all devices)"
+msgstr ""
+"Увімкнути сповіщення про низький заряд (типово для всіх пристроїв) (&L)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:240
+msgid "Default low battery &threshold for devices (percent):"
+msgstr "Типовий поріг низького заряду пристроїв (відсотки) (&T):"
+
+#. --- How alerts are given: the low battery alert, the level drop alerts and
+#. the connection alerts ---
+#: addon/globalPlugins/btBatterytics/settings.py:249
+msgid "Alert &methods (for all alerts):"
+msgstr "Способи сповіщення (для всіх сповіщень) (&M):"
+
+#: addon/globalPlugins/btBatterytics/settings.py:254
+msgid "Speak the alert"
+msgstr "Промовляти сповіщення"
+
+#: addon/globalPlugins/btBatterytics/settings.py:255
+msgid "Play a double beep"
+msgstr "Відтворювати подвійний сигнал"
+
+#: addon/globalPlugins/btBatterytics/settings.py:256
+msgid "Play the sound of the alert (a .wav file in the sounds folder)"
+msgstr "Відтворювати звук сповіщення (файл .wav у папці sounds)"
+
+#. Translators: label of a button in the settings that opens the folder with
+#. the sound files of the alerts
+#: addon/globalPlugins/btBatterytics/settings.py:269
+msgid "&Browse sound folder..."
+msgstr "Відкрити папку звуків... (&B)"
+
+#: addon/globalPlugins/btBatterytics/settings.py:274
+msgid ""
+"Level drop alerts: alert each time the battery drops by this many &points:"
+msgstr ""
+"Сповіщення про зниження заряду: сповіщати за кожного зниження на вказану "
+"кількість відсоткових пунктів (&P):"
+
+#. Translators: label of a field in the settings: how often the battery levels
+#. are checked in the background
+#: addon/globalPlugins/btBatterytics/settings.py:284
+msgid "Check battery levels in the background every this many mi&nutes:"
+msgstr "Перевіряти рівень заряду у фоні кожні вказану кількість хвилин (&N):"
+
+#: addon/globalPlugins/btBatterytics/settings.py:294
+msgid ""
+"Check for device connection changes every this many &seconds (for the "
+"connect and disconnect alerts):"
+msgstr ""
+"Інтервал перевірки змін підключення пристроїв у секундах (для сповіщень про "
+"підключення та відключення) (&S):"
+
+#. Translators: spoken when the folder with the sound files of the alerts
+#. could not be opened
+#: addon/globalPlugins/btBatterytics/settings.py:320
+msgid "Failed to open the sounds folder."
+msgstr "Не вдалося відкрити папку звуків."
+
+#. Translators: spoken when the data folder of the add-on could not be opened
+#: addon/globalPlugins/btBatterytics/settings.py:331
+msgid "Failed to open the data folder."
+msgstr "Не вдалося відкрити папку даних."
+
+#. Translators: label of the list with one summary line per device
+#: addon/globalPlugins/btBatterytics/statswindow.py:145
+msgid "&Summary per device:"
+msgstr "Зведення за пристроями (&S):"
+
+#. Translators: label of the list with every recorded battery cycle
+#: addon/globalPlugins/btBatterytics/statswindow.py:152
+msgid "&Cycles:"
+msgstr "Цикли (&C):"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:160
+msgid "&Close"
+msgstr "Закрити (&C)"
+
+#. Translators: spoken after a list or a row was moved. {number} is its new
+#. position and {total} how many
+#. there are.
+#. Translators: spoken after a column was moved in the list of columns.
+#. {number} is its new position and
+#. {total} how many columns there are.
+#: addon/globalPlugins/btBatterytics/statswindow.py:269
+#: addon/globalPlugins/btBatterytics/statswindow.py:318
+#: addon/globalPlugins/btBatterytics/dialogs.py:104
+#, python-brace-format
+msgid "{number} of {total}"
+msgstr "{number} з {total}"
+
+#. Translators: spoken when trying to move a device without the manual sort
+#: addon/globalPlugins/btBatterytics/statswindow.py:300
+msgid "To move devices, choose Manual in the Sort menu, under Devices by"
+msgstr ""
+"Щоб переміщувати пристрої, виберіть «Вручну» в меню «Сортування», у розділі "
+"«Пристрої за»"
+
+#. Translators: spoken before the position of a cycle, when moving it made the
+#. sort of the cycles manual
+#: addon/globalPlugins/btBatterytics/statswindow.py:321
+#, python-brace-format
+msgid "Cycles sorted manually. {position}"
+msgstr "Цикли відсортовано вручну. {position}"
+
+#. Translators: question when writing the note of the cycle in progress.
+#. {name} is the name of the device.
+#: addon/globalPlugins/btBatterytics/statswindow.py:340
+#, python-brace-format
+msgid ""
+"Note for the cycle in progress of {name} (leave empty to remove the note):"
+msgstr ""
+"Нотатка до поточного циклу пристрою {name} (залиште порожньою, щоб видалити "
+"нотатку):"
+
+#. Translators: question when writing the note of a finished cycle. {number}
+#. is the number of the cycle
+#. and {name} the name of the device.
+#: addon/globalPlugins/btBatterytics/statswindow.py:344
+#, python-brace-format
+msgid "Note for cycle {number} of {name} (leave empty to remove the note):"
+msgstr ""
+"Нотатка до циклу {number} пристрою {name} (залиште порожньою, щоб видалити "
+"нотатку):"
+
+#. Translators: title of the dialog to write the note of a cycle in the
+#. statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:349
+msgid "Cycle note"
+msgstr "Нотатка до циклу"
+
+#. Translators: spoken after the note of a cycle was saved or removed in the
+#. statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:360
+msgid "Note saved"
+msgstr "Нотатку збережено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:360
+msgid "Note removed"
+msgstr "Нотатку видалено"
+
+#. Translators: spoken when trying to expand a device that has no finished
+#. cycles
+#: addon/globalPlugins/btBatterytics/statswindow.py:382
+msgid "No earlier cycles"
+msgstr "Немає попередніх циклів"
+
+#. Translators: spoken after the finished cycles of a device were hidden
+#: addon/globalPlugins/btBatterytics/statswindow.py:387
+msgid "Collapsed"
+msgstr "Згорнуто"
+
+#. Translators: spoken after the finished cycles of a device were shown
+#: addon/globalPlugins/btBatterytics/statswindow.py:391
+msgid "Expanded"
+msgstr "Розгорнуто"
+
+#. Translators: items of the Measuring menu of a device in the statistics. The
+#. second one counts the time
+#. since the last recharge, for devices that are not always connected (for
+#. example a keyboard that also
+#. uses a dongle), instead of the time the device is connected.
+#: addon/globalPlugins/btBatterytics/statswindow.py:440
+msgid "&Measure this device"
+msgstr "Вимірювати цей пристрій (&M)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:445
+msgid "Count &elapsed time (for devices that are not always connected)"
+msgstr "Враховувати минулий час (для пристроїв, підключених не постійно) (&E)"
+
+#. Translators: item of the Measuring menu of a device: the level at which the
+#. user usually recharges it
+#: addon/globalPlugins/btBatterytics/statswindow.py:450
+msgid "Usual recharge &level..."
+msgstr "Звичний рівень підзаряджання... (&L)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:452
+msgid "Meas&uring"
+msgstr "Вимірювання (&U)"
+
+#. Translators: the Alerts submenu of the context menu of the statistics lists
+#: addon/globalPlugins/btBatterytics/statswindow.py:454
+msgid "&Alerts"
+msgstr "Сповіщення (&A)"
+
+#. Translators: items of the context menu of the statistics lists, some
+#. followed by their keys
+#: addon/globalPlugins/btBatterytics/statswindow.py:456
+msgid "&Select"
+msgstr "Вибір (&S)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:457
+msgid "S&ort"
+msgstr "Сортування (&O)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:458
+msgid "Choose &columns..."
+msgstr "Вибрати стовпці... (&C)"
+
+#. Translators: items of the context menu of the cycle list, followed by their
+#. key
+#: addon/globalPlugins/btBatterytics/statswindow.py:463
+msgid "Co&llapse\tSpace"
+msgstr "Згорнути (&L)\tSpace"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:463
+msgid "&Expand\tSpace"
+msgstr "Розгорнути (&E)\tSpace"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:467
+msgid "Rena&me device...\tF2"
+msgstr "Перейменувати пристрій... (&M)\tF2"
+
+#. Translators: items of the context menu of the statistics lists, followed by
+#. their keys
+#: addon/globalPlugins/btBatterytics/statswindow.py:473
+msgid "Move row u&p\tCtrl+Shift+Up"
+msgstr "Перемістити рядок вгору (&P)\tCtrl+Shift+Up"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:474
+msgid "Move row do&wn\tCtrl+Shift+Down"
+msgstr "Перемістити рядок вниз (&W)\tCtrl+Shift+Down"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:477
+msgid "Move list &before\tCtrl+Shift+Left"
+msgstr "Перемістити список перед іншим (&B)\tCtrl+Shift+Left"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:478
+msgid "Move l&ist after\tCtrl+Shift+Right"
+msgstr "Перемістити список після іншого (&I)\tCtrl+Shift+Right"
+
+#. Translators: item of the context menu of the cycle list, followed by its
+#. key
+#: addon/globalPlugins/btBatterytics/statswindow.py:483
+msgid "Cycle &note...\tCtrl+Shift+N"
+msgstr "Нотатка до циклу... (&N)\tCtrl+Shift+N"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:485
+msgid "Copy &row\tCtrl+C"
+msgstr "Копіювати рядок (&R)\tCtrl+C"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:486
+msgid "Copy &device\tCtrl+Shift+C"
+msgstr "Копіювати пристрій (&D)\tCtrl+Shift+C"
+
+#. Translators: item of the context menu of the statistics lists, followed by
+#. its key
+#: addon/globalPlugins/btBatterytics/statswindow.py:491
+msgid "Mar&k case charged\tCtrl+Shift+R"
+msgstr "Позначити футляр як заряджений (&K)\tCtrl+Shift+R"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:493
+msgid "E&xport\tCtrl+E"
+msgstr "Експорт (&X)\tCtrl+E"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:494
+msgid "Re&fresh\tF5"
+msgstr "Оновити (&F)\tF5"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:496
+msgid "Dele&te row\tCtrl+Delete"
+msgstr "Видалити рядок (&T)\tCtrl+Delete"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:497
+msgid "Delete de&vice\tCtrl+Shift+Delete"
+msgstr "Видалити пристрій (&V)\tCtrl+Shift+Delete"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:507
+msgid "&Toggle current row\tCtrl+Space"
+msgstr "Перемкнути вибір поточного рядка (&T)\tCtrl+Space"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:508
+msgid "Select &all\tCtrl+A"
+msgstr "Вибрати все (&A)\tCtrl+A"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:509
+msgid "Select &none"
+msgstr "Скасувати весь вибір (&N)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:510
+msgid "&Invert selection"
+msgstr "Обернути вибір (&I)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:511
+msgid "Select rows of this &device"
+msgstr "Вибрати рядки цього пристрою (&D)"
+
+#. Translators: spoken after changing the selection in a statistics list
+#: addon/globalPlugins/btBatterytics/statswindow.py:539
+#, python-brace-format
+msgid "{count} selected"
+msgstr "Вибрано: {count}"
+
+#. Translators: the two groups of the Sort menu of the statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:545
+msgid "&Devices by"
+msgstr "Пристрої за (&D)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:546
+msgid "&Cycles by"
+msgstr "Цикли за (&C)"
+
+#. Translators: spoken after choosing how the statistics are sorted
+#: addon/globalPlugins/btBatterytics/statswindow.py:581
+#, python-brace-format
+msgid "Sorted by {order}"
+msgstr "Сортування: {order}"
+
+#. Translators: spoken when the statistics start refreshing
+#: addon/globalPlugins/btBatterytics/statswindow.py:611
+msgid "Refreshing"
+msgstr "Оновлення"
+
+#. Translators: spoken after the statistics were refreshed
+#: addon/globalPlugins/btBatterytics/statswindow.py:635
+msgid "Refreshed"
+msgstr "Оновлено"
+
+#. Translators: question when renaming a device in the statistics. {name} is
+#. the name Windows gave.
+#: addon/globalPlugins/btBatterytics/statswindow.py:650
+#, python-brace-format
+msgid "Name for {name} (leave empty to use the name Windows gave):"
+msgstr "Назва для {name} (залиште порожнім для назви, наданої Windows):"
+
+#. Translators: title of the dialog to rename a device in the statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:652
+msgid "Rename device"
+msgstr "Перейменувати пристрій"
+
+#. Translators: spoken after a device was renamed in the statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:662
+msgid "Renamed"
+msgstr "Перейменовано"
+
+#. Translators: spoken after the low battery alert level of a device was
+#. chosen
+#: addon/globalPlugins/btBatterytics/statswindow.py:688
+msgid "Alert level set"
+msgstr "Поріг сповіщення встановлено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:695
+msgid "Battery level &drops"
+msgstr "Зниження заряду (&D)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:696
+msgid "Device &connects"
+msgstr "Підключення пристрою (&C)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:697
+msgid "Device d&isconnects"
+msgstr "Відключення пристрою (&I)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:704
+msgid "Low battery &level..."
+msgstr "Поріг низького заряду... (&L)"
+
+#. Translators: item of the Alerts menu of a device in the statistics: opens
+#. the charging case dialog
+#: addon/globalPlugins/btBatterytics/statswindow.py:707
+msgid "C&harging case..."
+msgstr "Зарядний футляр... (&H)"
+
+#. Translators: spoken after turning an alert of a device on or off
+#: addon/globalPlugins/btBatterytics/statswindow.py:723
+msgid "Level drop alert on"
+msgstr "Сповіщення про зниження заряду ввімкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:723
+msgid "Level drop alert off"
+msgstr "Сповіщення про зниження заряду вимкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:724
+msgid "Connect alert on"
+msgstr "Сповіщення про підключення ввімкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:724
+msgid "Connect alert off"
+msgstr "Сповіщення про підключення вимкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:725
+msgid "Disconnect alert on"
+msgstr "Сповіщення про відключення ввімкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:725
+msgid "Disconnect alert off"
+msgstr "Сповіщення про відключення вимкнено"
+
+#. Translators: spoken after the charging case of a device was set in the
+#. statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:752
+msgid "Charging case saved"
+msgstr "Налаштування зарядного футляра збережено"
+
+#. Translators: spoken when marking the case as charged for a device that has
+#. no charging case alert
+#: addon/globalPlugins/btBatterytics/statswindow.py:773
+msgid "The charging case alert is off for this device"
+msgstr "Сповіщення про зарядний футляр для цього пристрою вимкнено"
+
+#. Translators: spoken after the usual recharge level of a device was set (or
+#. turned off) in the statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:797
+msgid "Recharge level saved"
+msgstr "Рівень підзаряджання збережено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:797
+msgid "Recharge level off"
+msgstr "Рівень підзаряджання вимкнено"
+
+#. Translators: spoken after choosing how the time of a device is counted
+#: addon/globalPlugins/btBatterytics/statswindow.py:810
+msgid "Counting elapsed time"
+msgstr "Враховується минулий час"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:810
+msgid "Counting connected time"
+msgstr "Враховується час підключення"
+
+#. Translators: spoken after choosing whether the connection time of a device
+#. is measured
+#: addon/globalPlugins/btBatterytics/statswindow.py:832
+msgid "Measuring on"
+msgstr "Вимірювання ввімкнено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:832
+msgid "Measuring off"
+msgstr "Вимірювання вимкнено"
+
+#. Translators: what the Export menu exports, one choice is checked
+#: addon/globalPlugins/btBatterytics/statswindow.py:851
+#, python-brace-format
+msgid "Selected rows ({count})"
+msgstr "Вибрані рядки ({count})"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:852
+msgid "Current device"
+msgstr "Поточний пристрій"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:853
+msgid "All rows"
+msgstr "Усі рядки"
+
+#. Translators: a check box item of the Export menu. When checked, exports
+#. have extra columns with
+#. exact values (seconds, percent, ISO dates) and the identity of the device.
+#: addon/globalPlugins/btBatterytics/statswindow.py:862
+msgid "Include &detailed values"
+msgstr "Додавати докладні значення (&D)"
+
+#. Translators: a check box item of the Export menu. When checked, exports end
+#. with notes that explain how
+#. the values were measured and what they cannot tell.
+#: addon/globalPlugins/btBatterytics/statswindow.py:867
+msgid "Include &notes about the values"
+msgstr "Додавати примітки до значень (&N)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:871
+msgid "&Copy to clipboard as"
+msgstr "Копіювати до буфера обміну як (&C)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:871
+msgid "&Save to a file as"
+msgstr "Зберегти у файл як (&S)"
+
+#. Translators: an item of the Export menu: make an HTML report and open it in
+#. the web browser
+#: addon/globalPlugins/btBatterytics/statswindow.py:887
+msgid "&Open as an HTML report in the browser"
+msgstr "Відкрити HTML-звіт у браузері (&O)"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:914
+msgid "Summary per device"
+msgstr "Зведення за пристроями"
+
+#. Translators: spoken when there is nothing to export
+#: addon/globalPlugins/btBatterytics/statswindow.py:942
+#: addon/globalPlugins/btBatterytics/statswindow.py:983
+msgid "Nothing to export"
+msgstr "Немає даних для експорту"
+
+#. Translators: spoken after the statistics were copied to the clipboard
+#: addon/globalPlugins/btBatterytics/statswindow.py:948
+#, python-brace-format
+msgid "Copied {count} rows"
+msgstr "Скопійовано рядків: {count}"
+
+#. Translators: title of the dialog to choose the file of an export
+#: addon/globalPlugins/btBatterytics/statswindow.py:955
+msgid "Save statistics"
+msgstr "Зберегти статистику"
+
+#. Translators: spoken after the statistics were saved to a file
+#: addon/globalPlugins/btBatterytics/statswindow.py:965
+#, python-brace-format
+msgid "Saved {count} rows"
+msgstr "Збережено рядків: {count}"
+
+#. Translators: spoken when saving the statistics to a file failed
+#: addon/globalPlugins/btBatterytics/statswindow.py:975
+msgid "Failed to save the file."
+msgstr "Не вдалося зберегти файл."
+
+#. Translators: spoken when the HTML report could not be opened in the browser
+#: addon/globalPlugins/btBatterytics/statswindow.py:997
+msgid "Failed to open the report."
+msgstr "Не вдалося відкрити звіт."
+
+#. Translators: spoken after copying everything about a device from the
+#. statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1022
+msgid "Device copied"
+msgstr "Дані пристрою скопійовано"
+
+#. Translators: spoken after copying a row of the statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1025
+msgid "Row copied"
+msgstr "Рядок скопійовано"
+
+#. Translators: first line of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1060
+#, python-brace-format
+msgid "Device: {name}"
+msgstr "Пристрій: {name}"
+
+#. Translators: line of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1066
+#, python-brace-format
+msgid "Devices to delete with all their data: {count}"
+msgstr "Пристроїв для видалення з усіма даними: {count}"
+
+#. Translators: line of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1069
+#, python-brace-format
+msgid "Current cycles to restart from zero: {count}"
+msgstr "Поточних циклів для перезапуску з нуля: {count}"
+
+#. Translators: line of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1072
+#, python-brace-format
+msgid "Finished cycles to delete: {count}"
+msgstr "Завершених циклів для видалення: {count}"
+
+#. Translators: end of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1074
+msgid "This cannot be undone. Continue?"
+msgstr "Цю дію неможливо скасувати. Продовжити?"
+
+#. Translators: title of the question before deleting statistics
+#: addon/globalPlugins/btBatterytics/statswindow.py:1078
+msgid "Confirm deletion"
+msgstr "Підтвердити видалення"
+
+#. Translators: spoken after statistics were deleted
+#: addon/globalPlugins/btBatterytics/statswindow.py:1092
+msgid "Deleted"
+msgstr "Видалено"
+
+#: addon/globalPlugins/btBatterytics/statswindow.py:1109
+msgid "No battery statistics have been recorded yet."
+msgstr "Статистику батарей ще не записано."
+
+#. Translators: title of the dialog to choose the columns of the statistics
+#: addon/globalPlugins/btBatterytics/dialogs.py:26
+msgid "Choose columns"
+msgstr "Вибрати стовпці"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:32
+msgid "&Summary columns (Control+Shift+Up or Down moves a column):"
+msgstr ""
+"Стовпці зведення (&S) (Control+Shift+стрілка вгору або вниз переміщує "
+"стовпець):"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:36
+msgid "&Cycle columns (Control+Shift+Up or Down moves a column):"
+msgstr ""
+"Стовпці циклів (&C) (Control+Shift+стрілка вгору або вниз переміщує "
+"стовпець):"
+
+#. Translators: title of the dialog to choose the low battery alert level of a
+#. device
+#: addon/globalPlugins/btBatterytics/dialogs.py:121
+msgid "Low battery alert level"
+msgstr "Поріг сповіщення про низький заряд"
+
+#. Translators: label of the list of choices for the low battery alert of a
+#. device
+#: addon/globalPlugins/btBatterytics/dialogs.py:125
+#, python-brace-format
+msgid "&Alert for {name}:"
+msgstr "Сповіщення для {name} (&A):"
+
+#. Translators: choices of the low battery alert of a device
+#: addon/globalPlugins/btBatterytics/dialogs.py:134
+#, python-brace-format
+msgid "Use the default level ({level}%)"
+msgstr "Використовувати типовий поріг ({level}%)"
+
+#. Translators: choice of the low battery alert of a device when the default
+#. alert is turned off
+#: addon/globalPlugins/btBatterytics/dialogs.py:137
+msgid "Use the default (no alert, the low battery alert is off)"
+msgstr "Використовувати типове налаштування (без сповіщення: його вимкнено)"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:138
+msgid "Use a level of my own"
+msgstr "Використовувати власний поріг"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:139
+msgid "Never alert for this device"
+msgstr "Ніколи не сповіщати для цього пристрою"
+
+#. Translators: label of the field with the level of the low battery alert of
+#. a device
+#: addon/globalPlugins/btBatterytics/dialogs.py:146
+msgid "&Level (percent):"
+msgstr "Рівень (відсотки) (&L):"
+
+#. Translators: title of the dialog for the usual recharge level of a device.
+#. {name} is the name of the device.
+#: addon/globalPlugins/btBatterytics/dialogs.py:172
+#, python-brace-format
+msgid "Usual recharge level: {name}"
+msgstr "Звичний рівень підзаряджання: {name}"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:178
+msgid ""
+"Some devices report a battery level that does not go down evenly. For "
+"example, the level stays at 100 percent for a long time, then falls quickly,"
+" and the device stops working at 55 or 60 percent. If you recharge such a "
+"device at a level that is safe for you, enter it here. The estimates of the "
+"statistics (full charge, time left) are then calculated down to that level, "
+"instead of down to 0 percent, so they are much closer to the time between "
+"your recharges. Leave 0 for a device whose level goes down evenly."
+msgstr ""
+"Деякі пристрої повідомляють рівень заряду, який знижується нерівномірно. "
+"Наприклад, він довго залишається на 100 відсотках, потім швидко падає, а "
+"пристрій перестає працювати при 55 або 60 відсотках. Якщо ви заряджаєте "
+"такий пристрій на безпечному для вас рівні, введіть його тут. Оцінки у "
+"статистиці (повний заряд, залишок часу) обчислюватимуться до цього рівня, а "
+"не до 0 відсотків, і будуть значно ближчими до часу між вашими заряджаннями."
+" Залиште 0 для пристроїв, заряд яких знижується рівномірно."
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:190
+msgid "&Level at which you recharge (percent, 0 for none):"
+msgstr "Рівень, за якого ви заряджаєте (відсотки, 0 — не задано) (&L):"
+
+#. Translators: title of the dialog for the charging case of a device. {name}
+#. is the name of the device.
+#: addon/globalPlugins/btBatterytics/dialogs.py:212
+#, python-brace-format
+msgid "Charging case: {name}"
+msgstr "Зарядний футляр: {name}"
+
+#. Translators: check box of the charging case dialog: turns the estimate and
+#. the alert on for the device
+#: addon/globalPlugins/btBatterytics/dialogs.py:219
+msgid "&Alert about the charging case"
+msgstr "Сповіщати про зарядний футляр (&A)"
+
+#. Translators: labels of the fields of the charging case dialog
+#: addon/globalPlugins/btBatterytics/dialogs.py:224
+msgid "Earbuds &runtime per charge (hours):"
+msgstr "Час роботи навушників від одного заряджання (години) (&R):"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:225
+msgid "&Total runtime with the case (hours):"
+msgstr "Загальний час роботи з футляром (години) (&T):"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:228
+msgid "Alert &when fewer than this many charges are left:"
+msgstr "Сповіщати, коли залишилося менше заряджань, ніж (&W):"
+
+#. Translators: button of the charging case dialog: fills the runtime of the
+#. earbuds from the statistics
+#: addon/globalPlugins/btBatterytics/dialogs.py:234
+msgid "&Use statistics"
+msgstr "Використати статистику (&U)"
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:243
+msgid ""
+"The charges of the case are estimated from how many times the earbuds were "
+"recharged while connected to this computer, so the estimate is less accurate"
+" if you also use them with another device. The connection time of the device"
+" must be measured. After you charge the case, mark it as charged in the "
+"context menu of the statistics."
+msgstr ""
+"Кількість заряджань футляра оцінюється за спостереженими заряджаннями "
+"навушників під час використання з цим комп'ютером. Тому оцінка менш точна, "
+"якщо ви використовуєте їх і з іншим пристроєм. Має бути ввімкнене "
+"вимірювання часу підключення пристрою. Після заряджання футляра позначте "
+"його як заряджений у контекстному меню статистики."
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:280
+#, python-brace-format
+msgid ""
+"Charges of the earbuds from a full case, from these runtimes: about {count}."
+msgstr ""
+"Кількість заряджань навушників від повного футляра за цим часом роботи: "
+"приблизно {count}."
+
+#: addon/globalPlugins/btBatterytics/dialogs.py:288
+#, python-brace-format
+msgid ""
+"Learned from your last {rounds} case rounds, charges per round: about "
+"{count}."
+msgstr ""
+"На основі останніх {rounds} раундів використання футляра: приблизно {count} "
+"заряджань за раунд."
+
+#. Translators: error in the charging case dialog
+#: addon/globalPlugins/btBatterytics/dialogs.py:306
+msgid ""
+"The total runtime with the case must be longer than the runtime of the "
+"earbuds."
+msgstr ""
+"Загальний час роботи з футляром має перевищувати час роботи самих "
+"навушників."
 
 #: buildVars.py:25
 msgid ""
-"BT-Batterytics reports the battery level of your Bluetooth devices, "
-"remembers how long each device lasts between two recharges, and shows "
-"statistics about it. It is a modified version of BlueToothBatteryReport by "
-"haitun001 and cary-rowen.\n"
+"BT-Batterytics reports the battery level of your Bluetooth devices, remembers how long each device lasts between two recharges, and shows statistics about it. It is a modified version of BlueToothBatteryReport by haitun001 and cary-rowen.\n"
 "\n"
 "Battery report\n"
-"Press NVDA+Alt+B (NVDA+Shift+B on a computer that has no battery, such as a "
-"desktop PC) to hear the battery level of every Bluetooth device that Windows "
-"can read it from. Press twice to copy the report to the clipboard, three "
-"times to open the settings. Devices are announced in this order: connected, "
-"unknown, disconnected. You choose which of these groups are announced, and "
-"whether the connection type (Classic or LE) and the connection time are "
-"included. Only devices that report their battery level to Windows can be "
-"listed.\n"
+"Press NVDA+Alt+B (NVDA+Shift+B on a computer with no battery, such as a desktop PC) to hear the battery level of every Bluetooth device that Windows can read it from. Press twice to copy the report, three times to open the settings. You choose which devices are reported and whether the connection type, the connection time and the audio volume are included.\n"
 "\n"
-"Connection time and statistics\n"
-"The add-on measures how long each device is connected between two recharges, "
-"so you can see how long it really lasts on one charge. For a device that is "
-"often not connected, such as a keyboard that also uses a dongle, it can "
-"count the elapsed time instead. The statistics window shows, for every "
-"device and every recharge cycle, the connected time, the battery used, the "
-"drain rate, the estimated runtime on a full charge, the trend over the "
-"latest cycles and the estimated time left now. You can give devices names of "
-"your own, sort the lists and choose their columns, and export the statistics "
-"to the clipboard or to a file as plain text, Markdown, CSV, tab-separated "
-"values, JSON or HTML, or open them as a report in your web browser. Open the "
-"window from the settings, or assign a key to the command Open the Bluetooth "
-"battery statistics in the Input Gestures dialog. For a device whose battery "
-"level does not go down evenly, you can set the level at which you usually "
-"recharge it, so that the estimates stay realistic.\n"
+"Statistics\n"
+"The add-on measures how long each device is connected between two recharges. The statistics window shows, for every device and every cycle, the connected time, the battery used, the drain rate, the average volume, the estimated runtime on a full charge, the trend and the estimated time left. You can name devices, write notes for cycles, choose the columns, and export to the clipboard or a file (text, Markdown, CSV, JSON, HTML) with notes that explain the values. Open it from the settings, or assign a key to it in the Input Gestures dialog.\n"
 "\n"
 "Alerts\n"
-"Each device can have its own alerts: low battery, battery level drops, "
-"device connects and device disconnects. For true wireless earbuds, the add-"
-"on can also estimate how many charges are left in the charging case and warn "
-"you when to charge it. An alert can be spoken, played as a double beep, or "
-"played as a sound file, and the sound files can be replaced with your own. A "
-"low battery alert also shows a warning dialog. A background check runs every "
-"five minutes, and more often while a device has a connect or disconnect "
-"alert.\n"
+"Each device can have its own alerts: low battery, battery level drops, connects and disconnects, and the charging case of true wireless earbuds. They can be spoken, played as a beep, or played as sound files that you can replace.\n"
 "\n"
-"Everything is set in NVDA settings, in the BT-Batterytics category. The "
-"records stay on your computer, in the NVDA configuration folder.\n"
+"For your own analysis, the battery level and volume of each device can also be recorded in a file of its own. Everything is set in NVDA settings, in the BT-Batterytics category. The data stays on your computer, in the NVDA configuration folder.\n"
 "\n"
-"Credits: the ideas and the testing with NVDA are by NVDATH. All the "
-"modifications to the code of the original add-on were written by Claude, an "
-"AI assistant made by Anthropic, following the instructions of NVDATH."
-msgstr "BT-Batterytics повідомляє рівень заряду ваших пристроїв Bluetooth, запам'ятовує час роботи кожного між двома заряджаннями й показує статистику. Це змінена версія BlueToothBatteryReport від haitun001 та cary-rowen.\n\nЗвіт про батареї\nНатисніть NVDA+Alt+B (NVDA+Shift+B на комп'ютері без батареї, наприклад настільному), щоб почути заряд усіх пристроїв Bluetooth, для яких Windows може його прочитати. Подвійне натискання копіює звіт до буфера обміну, потрійне відкриває налаштування. Порядок: підключені, невідомі, відключені. Ви обираєте групи й додавання типу підключення (Classic або LE) та часу підключення. Можна показати лише пристрої, які повідомляють заряд Windows.\n\nЧас підключення та статистика\nДодаток вимірює час підключення кожного пристрою між двома заряджаннями, щоб ви знали реальний час роботи від одного заряду. Для часто відключених пристроїв, наприклад клавіатури, яка також використовує приймач, можна враховувати минулий час. Вікно статистики показує для кожного пристрою й циклу час підключення, використаний заряд, витрату, оцінку роботи від повного заряду, тенденцію останніх циклів та оцінку залишку часу. Можна задавати власні назви, сортувати списки, вибирати стовпці та експортувати статистику до буфера обміну чи файла як звичайний текст, Markdown, CSV, значення з табуляцією, JSON або HTML, або відкрити звіт у браузері. Відкрийте вікно з налаштувань або призначте клавішу команді «Відкрити статистику батарей Bluetooth» у діалозі «Жести вводу». Для пристрою з нерівномірним зниженням заряду можна задати звичний рівень підзаряджання, щоб оцінки були реалістичнішими.\n\nСповіщення\nКожен пристрій може мати власні сповіщення: низький заряд, зниження заряду, підключення та відключення. Для повністю бездротових навушників додаток також оцінює залишок заряджань у футлярі й попереджає, коли його зарядити. Сповіщення можна промовляти, відтворювати подвійним сигналом або звуковим файлом, який можна замінити власним. Низький заряд також викликає діалог попередження. Фонова перевірка відбувається кожні п'ять хвилин, а за ввімкнених сповіщень про підключення чи відключення — частіше.\n\nУсе налаштовується в категорії BT-Batterytics налаштувань NVDA. Записи залишаються на вашому комп'ютері, у папці конфігурації NVDA.\n\nПодяки: ідеї й тестування з NVDA належать NVDATH. Усі зміни коду початкового додатка написав Claude, ШІ-помічник Anthropic, за вказівками NVDATH."
+"Credits: the ideas and the testing with NVDA are by NVDATH. All the code modifications were written by Claude, an AI assistant made by Anthropic, following the instructions of NVDATH."
+msgstr ""
+"BT-Batterytics повідомляє рівень заряду ваших пристроїв Bluetooth, запам'ятовує, скільки кожен пристрій працює між двома заряджаннями, і показує з цього статистику. Це змінена версія BlueToothBatteryReport авторів haitun001 і cary-rowen.\n"
+"\n"
+"Звіт про батарею\n"
+"Натисніть NVDA+Alt+B (NVDA+Shift+B на комп'ютері без батареї, наприклад настільному), щоб почути рівень заряду всіх пристроїв Bluetooth, у яких Windows може його зчитати. Подвійне натискання копіює звіт, потрійне відкриває налаштування. Ви обираєте, про які пристрої повідомляти і чи включати тип підключення, час підключення та гучність.\n"
+"\n"
+"Статистика\n"
+"Додаток вимірює, як довго кожен пристрій підключений між двома заряджаннями. Вікно статистики показує для кожного пристрою й кожного циклу час підключення, використаний заряд, витрату заряду, середню гучність, оцінку часу роботи за повного заряду, тенденцію та оцінку часу, що залишився. Можна давати пристроям назви, писати нотатки до циклів, вибирати стовпці й експортувати до буфера обміну чи файлу (текст, Markdown, CSV, JSON, HTML) з примітками, що пояснюють значення. Відкрийте його з налаштувань або призначте йому клавішу в діалозі «Жести введення».\n"
+"\n"
+"Сповіщення\n"
+"Кожен пристрій може мати власні сповіщення: низький заряд, зниження рівня заряду, підключення й відключення, а також футляр для заряджання повністю бездротових навушників. Їх можна промовляти, подавати подвійним сигналом або звуковими файлами, які можна замінити.\n"
+"\n"
+"Для власного аналізу рівень заряду й гучність кожного пристрою можна також записувати в окремий файл. Усе налаштовується в налаштуваннях NVDA, у категорії BT-Batterytics. Дані залишаються на вашому комп'ютері, в папці конфігурації NVDA.\n"
+"\n"
+"Авторство: ідеї та тестування з NVDA належать NVDATH. Усі зміни коду написав Claude, ШІ-асистент від Anthropic, за вказівками NVDATH."
 
 #. CHANGELOG-START
-#: buildVars.py:75
+#: buildVars.py:46
 msgid ""
-"First release as BT-Batterytics, a modified version of "
-"BlueToothBatteryReport 0.4 by haitun001 and cary-rowen. It keeps its own "
-"single-file code: it does not include the refactoring of version 0.4.\n"
+"This version brings together everything since 1.0.0: a data folder, optional detailed readings, the audio volume of the devices, notes at the end of the exports, a faster report, and many improvements of the statistics window.\n"
 "\n"
-"The ideas and the testing with NVDA are by NVDATH. All the modifications to "
-"the code were written by Claude, an AI assistant made by Anthropic, "
-"following the instructions of NVDATH.\n"
+"### Data and detailed readings\n"
 "\n"
-"### Reporting\n"
+"- All the data is now in a folder of its own, `btBatterytics`, in the NVDA configuration folder. The records file of version 1.0.0 is moved into it (as `usage.json`) the first time the add-on runs. The file saved under the former name of the add-on is still copied, and left as it is.\n"
+"- Optional detailed readings (off by default): the battery level of each device is written to a file of its own, in JSON Lines, in the `readings` folder. The file is named after the device as you see it (the name you gave it, else the name Windows gave), and follows the device when it is renamed. A line is written when the level or the connection status changes, when a recharge is detected, or after half an hour with no change, so the files stay small. Readings older than a number of days are deleted (90 by default, 0 keeps them all). Deleting a device in the statistics deletes its file too.\n"
+"- The settings have a check box for the readings, the number of days, the space the readings use, and a button that opens the data folder.\n"
 "\n"
-"- The report runs in a background thread, so NVDA does not freeze while the "
-"devices are scanned.\n"
-"- Press the hotkey once to read the report, twice to copy it to the "
-"clipboard, three times to open the settings.\n"
-"- The default hotkey is NVDA+Shift+B on a computer without a battery (a "
-"desktop PC) and NVDA+Alt+B on a computer with a battery (a laptop or "
-"tablet), so that NVDA's own battery command is left alone. The choice is "
-"made when NVDA starts. If Windows cannot tell, a battery is assumed.\n"
-"- A settings panel in NVDA settings. Devices to report can be chosen by "
-"status: connected, unknown, disconnected.\n"
-"- Optional connection type (Classic or LE) after the device name.\n"
-"- Optional connection duration, as reported by Windows (Bluetooth Classic "
-"devices only).\n"
-"- Optional total connection time since the last recharge, remembered across "
-"disconnections and NVDA restarts, which also works for LE devices.\n"
-"- Optional estimate of the charges left in the charging case of true "
-"wireless earbuds.\n"
-"- Names that you give to devices are used in the report and in the alerts.\n"
-"- Fixed: the Bluetooth radio handle could be closed twice while reading the "
-"connection states.\n"
+"### Audio volume\n"
 "\n"
-"### Connection time tracking\n"
+"- The volume of the audio output of each device (headphones, speakers) and whether it is muted are read in the background and matched to the device by its name. Nothing has to be installed: NVDA brings what is needed.\n"
+"- A new option, Show the audio volume of devices, says the volume in the report (off by default).\n"
+"- The average volume of each cycle is kept, and shown in the new Volume (avg) column of both statistics lists. The lowest and the highest volume of each cycle are kept for the exports with detailed values. The detailed readings hold the volume and the mute state too.\n"
 "\n"
-"- The connected time of each device is counted between two recharges. A "
-"recharge is detected when the battery rises at least 15 points above the "
-"lowest level of the cycle, so devices that never reach 100% work too.\n"
-"- Time is not counted while the device is disconnected, while the battery "
-"level rises, or over gaps longer than 15 minutes (for example while the "
-"computer sleeps).\n"
-"- For Bluetooth Classic devices the total is never smaller than the "
-"connection time reported by Windows.\n"
-"- Finished cycles are saved in `btBatterytics_usage.json` in the NVDA "
-"configuration folder. Limits can be set for the number of cycles kept per "
-"device and for their age.\n"
-"- Devices are identified by their Bluetooth address: devices with the same "
-"name do not share data, and a renamed device keeps its data.\n"
-"- The measurement of a device can be stopped without losing its data.\n"
-"- Devices that are not always connected, such as a tri-mode keyboard that "
-"also uses a dongle, can count the elapsed time since the last recharge "
-"instead of the connected time. It is chosen for each device in the Measuring "
-"menu. The time of a cycle runs until the battery level was last seen "
-"dropping, a recharge is placed halfway between two readings, and each cycle "
-"remembers how its time was counted.\n"
-"- Durations of two days or more are shown in days.\n"
-"- A usual recharge level for each device, for devices whose reported battery "
-"level does not go down evenly (for example a keyboard that stops working at "
-"55 to 60% and is recharged at about 70%). The estimates of the full charge "
-"and of the time left are then calculated down to that level instead of down "
-"to 0%.\n"
+"### Statistics and exports\n"
 "\n"
-"### Statistics window\n"
-"\n"
-"- Opened from the settings or by a command of the Input Gestures dialog (no "
-"gesture by default).\n"
-"- A summary list with one row per device and a cycle list. Both are virtual "
-"lists, so they stay fast with many cycles.\n"
-"- Summary columns: status, measuring, alerts, cycles, average, shortest, "
-"longest, full charge estimate, drain rate, recharge interval, last recharge, "
-"trend, time left estimate. Cycle columns: cycle, state, duration, battery, "
-"drain rate, full charge estimate, end.\n"
-"- In the cycle list only the cycle in progress of each device is shown. "
-"Space, double-click or the context menu expands or collapses its finished "
-"cycles.\n"
-"- Devices are listed in the order of the spoken report. F5 scans again and "
-"updates the window.\n"
-"- The columns of both lists can be shown, hidden and moved (Control+Shift+Up "
-"and Control+Shift+Down in the Choose columns dialog). The order is used to "
-"show, copy and export them.\n"
-"- Manual sort of the devices and of the finished cycles: Control+Shift+Up "
-"and Control+Shift+Down move a device, or a finished cycle of an expanded "
-"device. A new device is put first.\n"
-"- Control+Shift+Left and Control+Shift+Right move the two lists, and the "
-"window opens on the first one.\n"
-"- Context menu and keys (in the menu, the commands without a key come "
-"first): select (several rows, Control+Space, Control+A), copy a row or a "
-"device (Control+C, Control+Shift+C), delete a row or a device after a "
-"question (Control+Delete, Control+Shift+Delete), rename a device (F2), "
-"measure or not, choose the columns, sort the devices and the cycles (the "
-"choices are remembered), alerts of the device.\n"
-"- Export (Control+E) of the selected rows, the current device or all rows, "
-"copied to the clipboard or saved to a file, as plain text, Markdown, CSV, "
-"tab-separated values, JSON or HTML, or opened as an HTML report in the "
-"browser. Detailed values (exact seconds, percentages, ISO dates, device "
-"identity) are included by default. Only the standard library of Python is "
-"used.\n"
+"- Exports end with notes that explain how the values were measured and what they cannot tell, so that the people and the AI tools that analyse them know the conditions. They can be turned off in the Export menu (Include notes about the values).\n"
+"- Export: Control+E exports the current device and Control+Shift+E all the rows of the list. The Export menu opens with the choice of the key checked, and the current device is the default in the context menu.\n"
+"- A recharge is now detected when the battery rises at least 22 points above the lowest level of the cycle (it was 15), so that a level that jumps up by 20 points for a while and comes back does not split a cycle in two.\n"
+"- A finished cycle can be moved with Control+Shift+Up and Control+Shift+Down whatever the sort of the cycles. The sort becomes Manual by itself and keeps the order that was shown, for every device. Choosing Manual in the Sort menu also keeps the order in use for the cycles. Devices still need the manual sort of the devices.\n"
+"- Notes for cycles: Cycle note... in the context menu of the cycle list, or Control+Shift+N, writes a note for a finished cycle or for the cycle in progress. The notes are shown in a new Note column, which is added the first time a note is written, and they are copied and exported with the other columns.\n"
+"- The estimates are steadier: the cycle in progress is estimated only after the battery went down by 20 points (10 for the finished cycles), and the full charge estimate and the trend count each cycle in proportion to the battery points it used.\n"
+"- A dip of the reported level that comes back at once (for example 70%, 60%, 70%) no longer counts as the lowest level of the cycle: a lower level counts when it is read twice in a row, or just before a recharge.\n"
 "\n"
 "### Alerts\n"
 "\n"
-"- Low battery alert. The setting is the default for all devices, with a "
-"default level. Each device can follow it, have a level of its own (it alerts "
-"even if the default is off), or never alert. The choice is made in a dialog "
-"of the Alerts menu of the device.\n"
-"- Level drop alert for each device: alerts each time the battery has dropped "
-"by a number of points (10 by default).\n"
-"- Connect and disconnect alerts for each device. The devices are checked "
-"every few seconds while one of these alerts is on.\n"
-"- The alert methods are chosen once for all alerts and can be combined: "
-"speech (on by default), a double beep, and the sound of the alert, a .wav "
-"file of the `sounds` folder of the add-on (`lowBattery.wav`, "
-"`levelDrop.wav`, `deviceConnected.wav`, `deviceDisconnected.wav`, "
-"`chargingCase.wav`). A beep replaces a missing file.\n"
-"- The low battery alert also shows a warning dialog.\n"
-"- A level drop alert is not given together with a low battery alert of the "
-"same device, and the sounds of several alerts play one after another.\n"
-"- A Browse sound folder button in the settings opens the folder of the sound "
-"files, to replace them. The sounds that come with the add-on are from "
-"Pixabay, see the readme for the credits.\n"
-"- Charging case estimate for true wireless earbuds, off by default and set "
-"for each device. The add-on counts how many times the case charged the "
-"earbuds from the recharges it sees, and alerts when the earbuds are low and "
-"the case is nearly empty, so that you charge both together. After the alert, "
-"the next time the earbuds are seen recharged, a question asks whether you "
-"charged the case, and Yes counts from zero again (Mark case charged, "
-"Control+Shift+R, does the same at any time). The typical size of the case is "
-"learned from your rounds. It is an estimate, and works best if the earbuds "
-"are used mainly with this computer.\n"
+"- The sounds of alerts that come close wait for each other, and the speech of an alert that opens a window is given after the window, so that the window does not cancel it. With the logging level Debug, each alert adds a line to the NVDA log.\n"
 "\n"
-"### Changed\n"
+"### Speed\n"
 "\n"
-"- Renamed to BT-Batterytics (add-on ID `btBatterytics`). The data and the "
-"settings saved under the former name are taken over the first time the add-"
-"on runs.\n"
-"- The alert sound mode (beep or sound file) of earlier versions is replaced "
-"by the alert methods.\n"
-"- The \"Only report connected devices\" option of version 0.4 is replaced by "
-"one option for each status."
-msgstr "Перший випуск під назвою BT-Batterytics, змінена версія BlueToothBatteryReport 0.4 від haitun001 та cary-rowen. Збережено власний однофайловий код; рефакторинг версії 0.4 не включено.\n\nІдеї й тестування з NVDA належать NVDATH. Усі зміни коду написав Claude, ШІ-помічник Anthropic, за вказівками NVDATH.\n\nЗвіти\n\n• Звіт працює у фоновому потоці, тому NVDA не зависає під час сканування пристроїв.\n• Одне натискання комбінації читає звіт, подвійне копіює до буфера обміну, потрійне відкриває налаштування.\n• Типово використовується NVDA+Shift+B на комп'ютері без батареї (настільному) та NVDA+Alt+B на комп'ютері з батареєю (ноутбуці чи планшеті), зберігаючи власну команду NVDA. Вибір робиться під час запуску NVDA. Якщо Windows не може визначити наявність батареї, припускається, що вона є.\n• Панель у налаштуваннях NVDA. Пристрої для звіту обираються за станом: підключені, невідомі, відключені.\n• Необов'язковий тип підключення (Classic або LE) після назви.\n• Необов'язкова тривалість підключення за даними Windows (лише Bluetooth Classic).\n• Необов'язковий загальний час підключення від останнього заряджання, який зберігається після відключень і перезапусків NVDA та працює й для LE.\n• Необов'язкова оцінка залишку заряджань футляра повністю бездротових навушників.\n• Задані вами назви використовуються у звіті та сповіщеннях.\n• Виправлено: дескриптор радіомодуля Bluetooth міг закриватися двічі під час читання станів підключення.\n\nОблік часу підключення\n\n• Час підключення кожного пристрою рахується між двома заряджаннями. Заряджання визначається за зростанням заряду щонайменше на 15 пунктів від мінімуму циклу; працюють і пристрої, які ніколи не досягають 100%.\n• Не враховуються відключення, зростання заряду та проміжки між спостереженнями понад 15 хвилин, наприклад під час сну комп'ютера.\n• Для Bluetooth Classic загальний час не менший за час підключення, який повідомляє Windows.\n• Завершені цикли зберігаються в btBatterytics_usage.json у папці конфігурації NVDA. Можна обмежити кількість циклів на пристрій і термін зберігання.\n• Пристрої визначаються за адресою Bluetooth: однакові назви не об'єднують дані, перейменування зберігає їх.\n• Вимірювання пристрою можна зупинити без втрати даних.\n• Для непостійно підключених пристроїв, наприклад трирежимної клавіатури з приймачем, можна враховувати минулий час від останнього заряджання замість часу підключення. Вибір окремий для кожного пристрою в меню «Вимірювання». Цикл враховується до останнього спостереженого зниження заряду; момент заряджання ставиться посередині між читаннями; кожен цикл запам'ятовує спосіб обліку.\n• Тривалості від двох днів показуються у днях.\n• Звичний рівень підзаряджання для кожного пристрою з нерівномірним зниженням заряду (наприклад клавіатури, що перестає працювати при 55–60%, яку заряджають при 70%). Оцінки повного заряду й залишку часу рахуються до цього рівня замість 0%.\n\nВікно статистики\n\n• Відкривається з налаштувань або командою діалогу «Жести вводу» (типово без жесту).\n• Зведення з одним рядком на пристрій і список циклів. Обидва списки віртуальні й залишаються швидкими за великої кількості циклів.\n• Стовпці зведення: стан, вимірювання, сповіщення, цикли, середнє, найкоротший, найдовший, оцінка повного заряду, витрата, інтервал заряджання, останнє заряджання, тенденція, оцінка залишку часу. Стовпці циклів: цикл, стан розгортання, тривалість, батарея, витрата, оцінка повного заряду, завершення.\n• У списку циклів спочатку видно лише поточний цикл кожного пристрою. Space, подвійний клік або контекстне меню розгортають чи згортають завершені цикли.\n• Пристрої відповідають порядку голосового звіту. F5 повторює сканування й оновлює вікно.\n• Стовпці обох списків можна показувати, приховувати й переміщувати (Control+Shift+стрілка вгору або вниз у діалозі «Вибрати стовпці»). Порядок використовується для показу, копіювання й експорту.\n• Ручне сортування пристроїв і завершених циклів: Control+Shift+стрілка вгору або вниз переміщує пристрій або завершений цикл розгорнутого пристрою. Новий пристрій ставиться першим.\n• Control+Shift+стрілка вліво та вправо переміщують списки; вікно відкривається на першому.\n• Контекстне меню й клавіші (команди без клавіш ідуть першими): вибір кількох рядків (Control+Space, Control+A), копіювання рядка чи пристрою (Control+C, Control+Shift+C), видалення після підтвердження (Control+Delete, Control+Shift+Delete), перейменування (F2), увімкнення вимірювання, вибір стовпців, сортування пристроїв і циклів із запам'ятовуванням вибору, сповіщення.\n• Експорт (Control+E) вибраних рядків, поточного пристрою або всіх рядків до буфера обміну чи файла як звичайний текст, Markdown, CSV, значення з табуляцією, JSON або HTML; або відкриття HTML-звіту у браузері. Типово включено точні значення: секунди, відсотки, дати ISO, відомості про пристрій. Використовується лише стандартна бібліотека Python.\n\nСповіщення\n\n• Низький заряд. Налаштування й поріг є типовими для всіх. Кожен пристрій може дотримуватися їх, мати власний поріг (працює навіть за вимкненого типового сповіщення) або ніколи не сповіщати. Вибір у діалозі меню «Сповіщення» пристрою.\n• Зниження заряду для кожного пристрою: сповіщення за кожного падіння на задану кількість пунктів (типово 10).\n• Підключення й відключення для кожного пристрою. За ввімкнення будь-якого з них перевірка відбувається кожні кілька секунд.\n• Спільні способи сповіщення можна поєднувати: мовлення (типово ввімкнено), подвійний сигнал і звуковий файл .wav із папки sounds додатка (lowBattery.wav, levelDrop.wav, deviceConnected.wav, deviceDisconnected.wav, chargingCase.wav). Відсутній файл замінюється сигналом.\n• Низький заряд також викликає діалог попередження.\n• Зниження заряду не сповіщається одночасно з низьким зарядом того самого пристрою; звуки кількох сповіщень відтворюються послідовно.\n• Кнопка відкриття папки звуків дає змогу замінити файли. Вбудовані звуки взято з Pixabay; подяки в README.\n• Оцінка футляра повністю бездротових навушників типово вимкнена й налаштовується окремо. За спостереженими заряджаннями навушників додаток рахує заряджання від футляра й попереджає, коли навушники розряджені, а футляр майже порожній, щоб зарядити обидва. Після сповіщення за наступного поміченого заряджання навушників запитує про заряджання футляра. Відповідь «Так» починає відлік з нуля («Позначити футляр як заряджений», Control+Shift+R, робить те саме будь-коли). Типова місткість вивчається за вашими раундами використання. Це оцінка; найкраще працює, якщо навушники переважно використовуються з цим комп'ютером.\n\nЗміни\n\n• Нова назва BT-Batterytics (ID додатка btBatterytics). Дані й налаштування під попередньою назвою переносяться під час першого запуску.\n• Колишній режим звуку сповіщень (сигнал або файл) замінено способами сповіщення.\n• Параметр «Повідомляти лише про підключені пристрої» версії 0.4 замінено окремим параметром для кожного стану."
-
+"- The report is faster. The check in the background (every few minutes) makes the list of the devices of Windows, which takes most of the time of a scan, and the report uses it again: the battery levels and the connection status are always read again. A Classic device that is paired or removed is noticed at once, but a Bluetooth LE device that was just paired can be missing from the report until the next check.\n"
+"- The report reads the volume again only when it says the volume. The names of the audio outputs are kept for ten minutes.\n"
+"- The checks of the connections (every few seconds) no longer read the volumes or the list of devices again.\n"
+"- The interval of the background check of the battery levels can be set in the settings, from 1 to 10 minutes (5 by default)."
+msgstr ""
+"Ця версія об'єднує все, що з'явилося з версії 1.0.0: папку даних, необов'язкові докладні показання, гучність пристроїв, примітки в кінці експорту, швидший звіт і багато покращень вікна статистики.\n"
+"\n"
+"### Дані та докладні показання\n"
+"\n"
+"- Усі дані тепер містяться в окремій папці `btBatterytics` у папці конфігурації NVDA. Файл записів версії 1.0.0 переноситься до неї (як `usage.json`) під час першого запуску додатка. Файл, збережений під попередньою назвою додатка, як і раніше копіюється й залишається як є.\n"
+"- Необов'язкові докладні показання (типово вимкнено): рівень заряду кожного пристрою записується в окремий файл у форматі JSON Lines у папці `readings`. Файл названо за пристроєм так, як ви його бачите (ім'я, яке ви дали, інакше назва від Windows), і він іде за пристроєм під час перейменування. Рядок пишеться, коли змінюється рівень або стан підключення, коли виявлено заряджання або після пів години без змін, тому файли залишаються невеликими. Показання, старші за вказану кількість днів, видаляються (типово 90, 0 — зберігати все). Видалення пристрою в статистиці видаляє й його файл.\n"
+"- В налаштуваннях є прапорець для показань, кількість днів, місце, яке займають показання, і кнопка, що відкриває папку даних.\n"
+"\n"
+"### Гучність пристроїв\n"
+"\n"
+"- Гучність звукового виходу кожного пристрою (навушники, колонки) і ознака вимкненого звуку зчитуються у фоні та зіставляються з пристроєм за назвою. Нічого встановлювати не потрібно: NVDA містить усе необхідне.\n"
+"- Новий параметр «Показувати гучність пристроїв» озвучує гучність у звіті (типово вимкнено).\n"
+"- Середня гучність кожного циклу зберігається й показується в новому стовпці «Гучність (серед.)» обох списків статистики. Найменша й найбільша гучність кожного циклу зберігаються для експорту з докладними значеннями. Докладні показання теж містять гучність і ознаку вимкненого звуку.\n"
+"\n"
+"### Статистика та експорт\n"
+"\n"
+"- Експорт завершується примітками, що пояснюють, як вимірювалися значення і про що вони не можуть сказати, щоб люди й ШІ-інструменти, які їх аналізують, знали умови. Їх можна вимкнути в меню «Експорт» («Додавати примітки до значень»).\n"
+"- Експорт: Control+E експортує поточний пристрій, а Control+Shift+E — усі рядки списку. Меню «Експорт» відкривається з позначеним варіантом натиснутої клавіші, а в контекстному меню типово вибрано поточний пристрій.\n"
+"- Заряджання тепер визначається, коли рівень піднімається щонайменше на 22 пункти вище мінімального рівня циклу (раніше було 15), щоб рівень, який на деякий час підскочив на 20 пунктів і повернувся, не ділив цикл надвоє.\n"
+"- Завершений цикл можна переміщувати клавішами Control+Shift+стрілка вгору та Control+Shift+стрілка вниз за будь-якого сортування циклів. Сортування саме стає ручним і зберігає показаний порядок для всіх пристроїв. Вибір «Вручну» в меню «Сортування» теж зберігає використовуваний порядок циклів. Для пристроїв, як і раніше, потрібне ручне сортування пристроїв.\n"
+"- Нотатки до циклів: «Нотатка до циклу...» у контекстному меню списку циклів або Control+Shift+N дає змогу написати нотатку до завершеного чи поточного циклу. Нотатки показуються в новому стовпці «Нотатка», який додається під час першої записаної нотатки, і копіюються та експортуються разом з іншими стовпцями.\n"
+"- Оцінки стали стійкішими: поточний цикл оцінюється лише після зниження заряду на 20 пунктів (10 для завершених циклів), а оцінка повного заряду й тенденція враховують кожен цикл пропорційно використаним пунктам.\n"
+"- Провал повідомленого рівня, що одразу повертається (наприклад, 70%, 60%, 70%), більше не вважається мінімальним рівнем циклу: нижчий рівень зараховується, коли його прочитано двічі поспіль або безпосередньо перед заряджанням.\n"
+"\n"
+"### Сповіщення\n"
+"\n"
+"- Звуки сповіщень, що йдуть поспіль, чекають один на одного, а мовлення сповіщення з вікном промовляється після вікна, щоб вікно його не переривало. За рівня журналу Debug кожне сповіщення додає рядок до журналу NVDA.\n"
+"\n"
+"### Швидкість\n"
+"\n"
+"- Звіт став швидшим. Фонова перевірка (раз на кілька хвилин) складає список пристроїв Windows, на що йде більша частина часу сканування, а звіт повторно його використовує: рівні заряду й стан підключення завжди читаються заново. Спарений або видалений пристрій Classic помічається одразу, а щойно спарений пристрій Bluetooth LE може бути відсутнім у звіті до наступної перевірки.\n"
+"- Звіт заново зчитує гучність, лише коли її промовляє. Назви звукових виходів зберігаються десять хвилин.\n"
+"- Перевірки підключень (кожні кілька секунд) більше не зчитують заново гучності й список пристроїв.\n"
+"- Інтервал фонової перевірки рівнів заряду можна задати в налаштуваннях, від 1 до 10 хвилин (типово 5)."

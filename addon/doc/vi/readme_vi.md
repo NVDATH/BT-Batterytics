@@ -24,6 +24,11 @@ Có thể hiện thêm loại kết nối và thời gian kết nối:
 - `tên thiết bị (LE) pin xx%`
 - `tên thiết bị pin xx% (đã kết nối 2 giờ 5 phút)`
 
+Âm lượng của đầu ra âm thanh cũng có thể được đọc, ngay sau mức pin (xem Thiết lập và Âm lượng thiết bị):
+
+- `tên thiết bị pin xx%, âm lượng 40%`
+- `tên thiết bị pin xx%, âm lượng đã tắt tiếng`
+
 Nếu bạn đặt tên riêng cho thiết bị (xem Thống kê pin), tên đó được đọc thay tên Windows đặt.
 
 ## Thiết lập
@@ -38,6 +43,7 @@ Trang thiết lập riêng nằm tại NVDA → Tùy chọn → Thiết lập �
 
 ### Thông tin đọc cho mỗi thiết bị
 
+- **Hiện âm lượng của thiết bị** — Đọc âm lượng của đầu ra âm thanh ở mỗi thiết bị có đầu ra đó, như tai nghe hoặc loa, và cho biết có đang tắt tiếng không (mặc định tắt, xem Âm lượng thiết bị).
 - **Hiện loại kết nối (Classic / LE)** — Thêm nhãn cho biết dùng Bluetooth Classic hay Bluetooth Low Energy.
 - **Hiện thời lượng kết nối** — Đọc thời gian thiết bị đã kết nối.
 - **Đọc tổng thời gian kết nối từ lần sạc gần nhất** — Chọn thời gian được đọc và bật đo (mặc định bật).
@@ -50,6 +56,10 @@ Trang thiết lập riêng nằm tại NVDA → Tùy chọn → Thiết lập �
 - **Xem thống kê pin...** — Mở cửa sổ thống kê pin (xem bên dưới).
 - **Số chu kỳ đã hoàn thành tối đa giữ lại cho mỗi thiết bị** — Từ 5 đến 5000, mặc định 500. Xóa chu kỳ cũ nhất khi vượt giới hạn.
 - **Xóa chu kỳ đã hoàn thành cũ hơn số ngày này** — 0 giữ tất cả (mặc định).
+- **Ghi số đọc pin chi tiết (mỗi thiết bị một tệp)** — Ghi mức pin, trạng thái kết nối và âm lượng của từng thiết bị vào một tệp riêng để phân tích (mặc định tắt, xem Số đọc chi tiết).
+- **Xóa số đọc chi tiết cũ hơn số ngày này** — Mặc định 90, 0 là giữ tất cả.
+- Một dòng cho biết số đọc chi tiết chiếm bao nhiêu dung lượng.
+- **Mở thư mục dữ liệu...** — Mở thư mục chứa các bản ghi và số đọc chi tiết (xem Dữ liệu và thiết lập).
 
 ### Cảnh báo
 
@@ -61,6 +71,7 @@ Trang thiết lập riêng nằm tại NVDA → Tùy chọn → Thiết lập �
   - **Phát âm thanh cảnh báo** (xem Âm thanh cảnh báo)
 - **Mở thư mục âm thanh...** — Mở thư mục tệp âm cảnh báo để thay thế.
 - **Cảnh báo mức pin giảm: cảnh báo mỗi khi pin giảm từng này điểm phần trăm** — Từ 1 đến 50, mặc định 10.
+- **Kiểm tra mức pin nền sau mỗi số phút này** — Từ 1 đến 10, mặc định 5. Là tần suất cập nhật cảnh báo, thời gian kết nối và thống kê khi tiện ích chạy nền.
 - **Kiểm tra thay đổi kết nối thiết bị sau mỗi số giây này** — Từ 5 đến 300, mặc định 15. Chỉ dùng khi có thiết bị bật cảnh báo kết nối hoặc ngắt kết nối.
 
 ## Theo dõi thời gian kết nối
@@ -69,7 +80,7 @@ Tiện ích ghi thời gian mỗi thiết bị kết nối giữa hai lần sạ
 
 - Bắt đầu theo dõi khi tiện ích thấy thiết bị lần đầu ở bất kỳ mức pin nào. Vì vậy chu kỳ đầu có thể ngắn hơn thực tế nếu lúc đó pin chưa đầy.
 - Chỉ tính thời gian thiết bị được thấy là đã kết nối. Không tính lúc ngắt kết nối nhưng giữ tổng đã tính.
-- Phát hiện sạc lại khi pin cao hơn ít nhất 15 điểm phần trăm so với mức thấp nhất trong chu kỳ. Cũng dùng được với thiết bị không bao giờ đạt 100%. Lưu chu kỳ đã hoàn thành và tính lại từ không. Không tính khi mức pin tăng (đang sạc).
+- Phát hiện sạc lại khi pin cao hơn ít nhất 22 điểm phần trăm so với mức thấp nhất thấy trong chu kỳ hiện tại. Biên độ rộng là có chủ ý: một số thiết bị báo mức nhảy lên 20 điểm một lúc rồi quay lại, và đó không phải sạc lại. Cũng dùng được với thiết bị không bao giờ đạt 100%. Lưu chu kỳ đã hoàn thành và tính lại từ không. Không tính khi mức pin tăng (đang sạc).
 - Nếu Windows báo thời gian kết nối Classic dài hơn tiện ích đã tính, dùng giá trị dài hơn. LE không có giá trị đó nên tổng chỉ bao gồm thời gian tiện ích quan sát được.
 - Không tính khoảng gián đoạn giữa hai lần quan sát dài hơn 15 phút (ví dụ máy ngủ).
 - Chu kỳ ngắn hơn 30 phút không được lưu thành chu kỳ đã hoàn thành.
@@ -82,7 +93,7 @@ Một số thiết bị vẫn bật nhưng hiếm khi kết nối máy tính. V�
 
 Khi bật:
 
-- Thời gian chu kỳ chạy từ lúc sạc lại đến lần cuối thấy mức pin giảm. Không tính đến lần bạn kiểm tra tiếp, vì mức pin chỉ biết khi đọc và Windows có thể hiển thị giá trị cũ cho thiết bị chưa kết nối.
+- Thời gian chu kỳ chạy từ lúc sạc lại đến lần cuối thấy mức pin giảm. Mức thấp hơn được tính khi đọc được hai lần liên tiếp, việc mà kiểm tra nền làm trong vài phút. Không tính đến lần bạn kiểm tra tiếp, vì mức pin chỉ biết khi đọc và Windows có thể hiển thị giá trị cũ cho thiết bị chưa kết nối.
 - Phát hiện sạc lại ở lần đọc pin đầu tiên sau đó. Thời điểm sạc được lấy ở giữa lần đọc cuối trước sạc và lần này.
 - Các ước tính (dùng khi sạc đầy, tốc độ hao pin, thời gian còn lại, xu hướng) và cột Khoảng cách giữa các lần sạc dùng thời gian này; từ hai ngày hiển thị bằng ngày. Chu kỳ đầu bắt đầu khi tiện ích thấy thiết bị lần đầu, bất kể mức pin.
 - Dòng báo cáo hiển thị thời gian từ lần sạc gần nhất thay thời gian kết nối.
@@ -106,11 +117,48 @@ Khi bật:
 
 Giữ tắt với thiết bị có pin giảm đều. Ước tính vẫn thô vì pin giảm không đều; số đáng tin nhất là thời gian thực giữa các lần sạc: Trung bình, Ngắn nhất, Dài nhất và Khoảng cách giữa các lần sạc.
 
+## Âm lượng thiết bị
+
+Với thiết bị phát âm thanh như tai nghe và loa, BT-Batterytics cũng đọc âm lượng của đầu ra âm thanh, vì âm lượng ảnh hưởng đến thời lượng pin. Âm lượng được đọc nền cùng với mức pin. Đọc trong báo cáo là tùy chọn (**Hiện âm lượng của thiết bị** trong thiết lập).
+
+- Windows có một đầu ra âm thanh cho mỗi thiết bị âm thanh, với tên như "Headphones (Rose Stereo)". Âm lượng được ghép với thiết bị Bluetooth khi tên thiết bị là một phần của tên đầu ra. Nếu hai thiết bị trùng tên, hoặc tên đầu ra không chứa tên thiết bị, thiết bị đó không có âm lượng.
+- Đó là âm lượng của Windows cho đầu ra ấy, từ 0 đến 100%, và cho biết có tắt tiếng không. Không phải mức âm thanh tại tai. Nếu thiết bị có hai đầu ra, ví dụ một cho nhạc và một cho cuộc gọi, đầu ra mà Windows đang phát sẽ được dùng.
+- Thiết bị không có đầu ra âm thanh đang hoạt động (bàn phím, chuột, tai nghe chưa kết nối) không có âm lượng.
+- Âm lượng được đọc khi kiểm tra mức pin, nên thay đổi ngắn giữa hai lần kiểm tra sẽ không được thấy.
+- Với mỗi chu kỳ, âm lượng trung bình trong thời gian được tính được lưu lại. Thời gian tắt tiếng tính là 0. Âm lượng thấp nhất và cao nhất của chu kỳ (không tính thời gian tắt tiếng) cũng được lưu, và có trong bản xuất kèm giá trị chi tiết.
+- Giá trị trung bình để trống khi biết âm lượng trong chưa đến một nửa thời gian được tính của chu kỳ, ví dụ chu kỳ bắt đầu trước khi âm lượng được ghi, và với thiết bị tính thời gian đã trôi qua.
+- Có thể so sánh âm lượng giữa các chu kỳ của cùng một thiết bị. Không thể so sánh với âm lượng dùng trong thử nghiệm của nhà sản xuất, hay giữa các thiết bị khác nhau. Những yếu tố khác làm đổi thời lượng pin, như khử tiếng ồn, không được ghi lại: hãy ghi chúng vào ghi chú chu kỳ.
+
+## Số đọc chi tiết
+
+Thống kê giữ bản tóm tắt của từng chu kỳ. Với ai muốn phân tích sâu pin của thiết bị, ví dụ trong bảng tính hoặc bằng công cụ AI, BT-Batterytics cũng có thể ghi lại chính các số đọc. Mặc định tắt: hãy bật **Ghi số đọc pin chi tiết** trong thiết lập.
+
+- Mỗi thiết bị một tệp, trong thư mục `readings` của thư mục dữ liệu (xem Dữ liệu và thiết lập). Tệp được đặt tên theo thiết bị như bạn thấy, ví dụ `Rose.jsonl`: tên bạn đặt, nếu không thì tên Windows đặt. Hai thiết bị trùng tên được `Rose.jsonl` và `Rose (2).jsonl`. Khi bạn đổi tên thiết bị, tệp được đổi tên theo. Tệp nào của thiết bị nào được lưu trong các bản ghi, nên tên chỉ là nhãn.
+- Mỗi dòng là một số đọc theo định dạng JSON Lines, ví dụ `{"t":1767225600,"l":80,"s":0,"v":45}`:
+  - `t` — Thời gian, tính bằng giây từ năm 1970 (UTC).
+  - `l` — Mức pin do Windows báo, trước khi lọc.
+  - `s` — Trạng thái kết nối: 0 đã kết nối, 1 không rõ, 2 đã ngắt kết nối.
+  - `e` — Chỉ khi phát hiện sạc lại: `"recharge"`. Đánh dấu lần quét phát hiện ra nó, không phải thời điểm sạc.
+  - `v` — Âm lượng đầu ra âm thanh tính bằng phần trăm, chỉ với thiết bị có đầu ra đang hoạt động.
+  - `m` — 1 khi đầu ra đó đang tắt tiếng.
+- Một dòng chỉ được ghi khi có thông tin mới: mức pin, trạng thái, âm lượng hoặc tắt tiếng đã đổi so với dòng trước, có phát hiện sạc lại, hoặc đã nửa giờ không đổi. Khoảng dài không có dòng nghĩa là không có gì thay đổi.
+- Thiết bị đã tắt đo không được ghi, thiết bị đã ngắt kết nối mà tiện ích chưa từng thấy kết nối cũng vậy.
+- Mức pin của thiết bị chưa kết nối là mức cuối cùng Windows giữ lại, nên hãy đọc mức pin cùng với trạng thái.
+- Số đọc cũ hơn **Xóa số đọc chi tiết cũ hơn số ngày này** (mặc định 90, 0 là giữ tất cả) bị xóa mỗi ngày một lần khi tiện ích đang ghi, và khi bạn lưu thiết lập. Dòng bị hỏng bị xóa cùng. **Xóa thiết bị** trong thống kê cũng xóa tệp của thiết bị.
+- Các tệp nằm trên máy tính của bạn. Chúng có thể cho thấy bạn dùng thiết bị lúc nào.
+
 ## Thống kê pin
 
 **Xem thống kê pin...** trong bảng thiết lập mở cửa sổ hai danh sách. Lệnh “Mở thống kê pin Bluetooth” trong Cử chỉ đầu vào mở trực tiếp. Cửa sổ vẫn hiện bản ghi khi tắt đo.
 
 Thiết bị xếp như báo cáo đọc: đã kết nối, không rõ, chưa kết nối, rồi theo tên. Thiết bị không có trong lần quét gần nhất đứng cuối.
+
+### Mức pin trong báo cáo và trong thống kê
+
+Báo cáo của phím tắt quét thiết bị khi bạn nhấn, nên cho mức pin mà Windows báo lúc đó. Thống kê hiện khác đi và là ảnh chụp thời điểm cửa sổ được mở (F5 quét lại):
+
+- Cột Pin của các chu kỳ là mức pin lúc bắt đầu chu kỳ và mức thấp nhất của chu kỳ. Đó không phải mức hiện tại, nên có thể thấp hơn báo cáo.
+- Thiết bị đã ngắt kết nối, hoặc đã tắt đo, giữ mức pin đọc được lần cuối.
 
 ### Tóm tắt từng thiết bị
 
@@ -123,6 +171,7 @@ Mỗi thiết bị một hàng:
 - **Trung bình**, **Ngắn nhất**, **Dài nhất** — Thời gian kết nối của các chu kỳ đã hoàn thành.
 - **Dùng khi sạc đầy (ước tính)** — Ước tính thời lượng đầy pin, tính theo lượng pin mỗi chu kỳ dùng, cho phép so sánh chu kỳ không bắt đầu ở 100%.
 - **Tốc độ hao pin** — Điểm phần trăm pin dùng mỗi giờ kết nối, hoặc mỗi ngày với thiết bị hao chậm.
+- **Âm lượng (TB)** — Âm lượng trung bình của các chu kỳ đã hoàn thành, mỗi chu kỳ tính theo độ dài thời gian của nó (xem Âm lượng thiết bị). Để trống cho đến khi có chu kỳ hoàn thành có âm lượng. Nếu trước đó bạn đã chọn cột, hãy thêm cột này trong Chọn cột.
 - **Khoảng cách giữa các lần sạc** — Thời gian trung bình giữa hai lần sạc.
 - **Lần sạc gần nhất** — Khi phát hiện lần sạc lại gần nhất.
 - **Xu hướng** — So sánh 3 chu kỳ mới nhất với trước đó, như “ngắn hơn 12%” hoặc “ổn định” (chênh dưới 5%). Cần ít nhất 4 chu kỳ.
@@ -136,13 +185,15 @@ Ban đầu chỉ hiện chu kỳ đang diễn ra (“hiện tại”) cho mỗi 
 - **Chu kỳ** — Số chu kỳ.
 - **Trạng thái hiển thị** — “đã thu gọn” hoặc “đã mở rộng” trên hàng chu kỳ hiện tại; trống nếu chưa có chu kỳ hoàn thành.
 - **Thời lượng** — Thời gian kết nối của chu kỳ.
-- **Pin** — Mức đầu và thấp nhất, ví dụ “100% đến 23%”.
+- **Pin** — Mức đầu và thấp nhất, ví dụ “100% đến 23%”. Mức thấp nhất được tính khi đọc được hai lần liên tiếp, hoặc ngay trước khi sạc lại: một số thiết bị báo một chỗ tụt rồi quay lại ngay, ví dụ 70%, 60%, 70%, và nó không được tính.
 - **Tốc độ hao pin** — Điểm phần trăm dùng mỗi giờ trong chu kỳ.
 - **Dùng khi sạc đầy (ước tính)** — Ước tính thời lượng đầy pin của chu kỳ.
+- **Âm lượng (TB)** — Âm lượng trung bình trong chu kỳ (xem Âm lượng thiết bị). Nếu trước đó bạn đã chọn cột, hãy thêm cột này trong Chọn cột.
 - **Kết thúc** — Khi phát hiện lần sạc kết thúc chu kỳ.
 - **Cách tính thời gian** — Thời gian kết nối hay thời gian đã trôi qua (xem Thiết bị không luôn kết nối). Thêm lần đầu dùng thời gian đã trôi qua, có thể ẩn.
+- **Ghi chú** — Ghi chú bạn đã viết cho chu kỳ (xem Ghi chú chu kỳ). Cột này được thêm vào lần đầu bạn viết ghi chú, có thể ẩn.
 
-Ước tính bỏ qua chu kỳ dùng dưới 10 điểm phần trăm pin vì mức pin Bluetooth thường báo theo bước lớn. Ô trống nghĩa là chưa đủ dữ liệu. Càng nhiều chu kỳ, ước tính càng đáng tin.
+Ước tính bỏ qua các chu kỳ dùng chưa đến 10 điểm pin, vì mức pin Bluetooth thường được báo theo bước lớn. Chu kỳ đang diễn ra cần 20 điểm, vì nó mới bắt đầu và một bước lớn sẽ cho tốc độ rất sai. Ước tính khi sạc đầy và xu hướng tính mỗi chu kỳ theo tỷ lệ số điểm pin đã dùng, nên chu kỳ ngắn có trọng số nhỏ hơn chu kỳ dài. Ô trống nghĩa là chưa đủ dữ liệu. Ước tính càng đáng tin khi ghi được nhiều chu kỳ.
 
 ## Lệnh trong cửa sổ thống kê
 
@@ -170,16 +221,20 @@ Không có phím. Chọn thứ tự thiết bị (thứ tự báo cáo, tên, s�
 
 ### Di chuyển thiết bị hoặc chu kỳ
 
-**Control+Shift+Mũi tên lên** và **Control+Shift+Mũi tên xuống**. Cần sắp xếp thủ công: chọn Thủ công trong Sắp xếp, mục Sắp xếp thiết bị theo để di chuyển thiết bị; mục Sắp xếp chu kỳ theo để di chuyển chu kỳ. Lần đầu chọn Thủ công cho thiết bị, thứ tự đang dùng trở thành thứ tự riêng.
+**Control+Shift+Mũi tên lên** và **Control+Shift+Mũi tên xuống**.
 
-- Trong tóm tắt và hàng chu kỳ hiện tại, phím di chuyển thiết bị cùng mọi hàng.
-- Trên chu kỳ hoàn thành của thiết bị đã mở rộng, phím di chuyển chu kỳ trong các chu kỳ hoàn thành của thiết bị đó.
+- Trong danh sách tóm tắt, và trên hàng của chu kỳ hiện tại trong danh sách chu kỳ, các phím di chuyển thiết bị cùng mọi hàng của nó. Cần sắp xếp thiết bị thủ công: chọn Thủ công trong Sắp xếp, mục Sắp xếp thiết bị theo. Lần đầu chọn, thứ tự đang dùng trở thành thứ tự riêng.
+- Trên chu kỳ đã hoàn thành của thiết bị đang mở rộng, các phím di chuyển chu kỳ đó trong số các chu kỳ đã hoàn thành của thiết bị, bất kể cách sắp xếp chu kỳ. Cách sắp xếp chu kỳ tự chuyển sang Thủ công và giữ thứ tự đang hiện, cho mọi thiết bị. Chọn Thủ công ở mục Sắp xếp chu kỳ theo trong trình đơn Sắp xếp cũng có tác dụng như vậy.
 
 NVDA đọc vị trí mới, như “2 trên 5”; bíp nghĩa là hàng đã ở cuối hướng đó. Thứ tự được nhớ. Thiết bị thấy lần đầu và chu kỳ vừa hoàn thành được đặt đầu.
 
 ### Di chuyển danh sách
 
 **Control+Shift+Mũi tên trái** và **Control+Shift+Mũi tên phải** đưa danh sách đang có tiêu điểm ra trước hoặc sau danh sách kia. Cửa sổ mở ở danh sách đầu tiên, nên bạn chọn danh sách xem nhiều nhất. Thứ tự được nhớ.
+
+### Ghi chú chu kỳ
+
+**Control+Shift+N** trên một hàng của danh sách chu kỳ, hoặc **Ghi chú chu kỳ...** trong trình đơn ngữ cảnh, để viết ghi chú cho chu kỳ: ví dụ “pin mới”, “dùng nhiều khi bật màn hình” hoặc “đã cập nhật firmware”. Ghi chú của chu kỳ đã có sẽ hiện ra để sửa, và ghi chú trống sẽ xóa nó. Ghi chú của chu kỳ hiện tại đi cùng chu kỳ khi nó kết thúc. Chu kỳ quá ngắn để lưu (dưới 30 phút) sẽ mất ghi chú. Ghi chú hiện trong cột Ghi chú của danh sách chu kỳ, được thêm vào lần đầu bạn viết ghi chú, có thể ẩn. Chúng được sao chép và xuất cùng các cột khác.
 
 ### Chọn cột
 
@@ -206,10 +261,11 @@ Chỉ sao chép cột đang hiện dưới dạng cặp “Tiêu đề: giá tr�
 
 ### Xuất
 
-**Control+E** mở trình đơn Xuất, gồm:
+**Control+E** mở trình đơn Xuất cho thiết bị hiện tại, và **Control+Shift+E** mở trình đơn đó cho mọi hàng của danh sách. Trình đơn gồm:
 
-- **Nội dung xuất** — Hàng được chọn, thiết bị hiện tại hoặc mọi hàng của danh sách. Mục đánh dấu đang dùng.
-- **Gồm các giá trị chi tiết** — Mặc định chọn và được nhớ. Thêm định danh (địa chỉ và hai tên) và giá trị chính xác vào cột: giây, phần trăm pin, điểm phần trăm đã dùng, ngày ISO 8601. Nếu bỏ chọn, chỉ xuất cột đang hiện.
+- **Nội dung xuất** — Hàng được chọn, thiết bị hiện tại hoặc mọi hàng của danh sách. Trình đơn mở ra với mục của phím bạn đã nhấn được đánh dấu. Chọn mục khác sẽ hiện lại trình đơn, để bạn chọn tiếp định dạng. Trong trình đơn con Xuất của trình đơn ngữ cảnh, mục được đánh dấu là mục dùng gần nhất (lúc đầu là thiết bị hiện tại).
+- **Gồm các giá trị chi tiết** — Mặc định chọn và được nhớ. Thêm vào các cột của danh sách định danh thiết bị (địa chỉ và hai tên) và giá trị chính xác: giây, phần trăm pin, điểm pin đã dùng, âm lượng trung bình, thấp nhất và cao nhất, ngày ISO 8601. Nếu bỏ chọn, chỉ xuất các cột đang hiện trong danh sách.
+- **Gồm ghi chú về các giá trị** — Mặc định chọn và được nhớ. Kết thúc bản xuất bằng các ghi chú giải thích giá trị được đo thế nào và không cho biết điều gì: mức pin là mức Windows báo, cách tính thời gian, ước tính là ngoại suy, âm lượng là gì và không phải gì, và các điều kiện khác không được ghi trừ khi bạn viết trong ghi chú chu kỳ. Ghi chú dành cho người và công cụ AI phân tích bản xuất, để bạn không phải giải thích mỗi lần. Trong JSON, đó là danh sách `notes`. Trong CSV và giá trị phân cách bằng tab, đó là các hàng sau một hàng trống: bỏ chọn mục này nếu không muốn chúng trong bảng tính.
 - **Sao chép vào bộ nhớ tạm dưới dạng** và **Lưu vào tệp dưới dạng** — Văn bản thuần, bảng Markdown, CSV, giá trị phân cách bằng tab (dán vào bảng tính), JSON (số vẫn là số) hoặc bảng HTML. CSV lưu với dấu thứ tự byte để Excel hiện đúng mọi ký tự.
 - **Mở báo cáo HTML trong trình duyệt** — Tạo trang có tiêu đề và bảng rồi mở trong trình duyệt web.
 
@@ -270,7 +326,7 @@ Giới hạn ước tính:
 
 ### Âm thanh cảnh báo
 
-Giọng nói đọc ví dụ “tên thiết bị đã kết nối” hoặc “tên thiết bị pin 80%”; hai tiếng bíp giống nhau cho mọi cảnh báo; âm riêng là tệp .wav trong thư mục `sounds` của tiện ích (cạnh `globalPlugins`). Dùng **Mở thư mục âm thanh...** trong thiết lập và thay tệp để đổi âm. Thiếu tệp thì phát bíp. Nhiều cảnh báo cùng lúc phát âm lần lượt. Các tệp:
+Giọng nói đọc ví dụ “tên thiết bị đã kết nối” hoặc “tên thiết bị pin 80%”; hai tiếng bíp giống nhau cho mọi cảnh báo; âm riêng là tệp .wav trong thư mục `sounds` của tiện ích (cạnh `globalPlugins`). Dùng **Mở thư mục âm thanh...** trong thiết lập và thay tệp để đổi âm. Thiếu tệp thì phát bíp. Nhiều cảnh báo cùng lúc phát âm lần lượt. Lời đọc và âm thanh được phát riêng: NVDA hủy lời đọc khi bạn nhấn phím hoặc khi một cửa sổ nhận tiêu điểm, nên bạn có thể chỉ nghe thấy âm thanh. Lời đọc của cảnh báo có cửa sổ được đọc ngay sau khi cửa sổ mở. Nếu âm thanh không phát, hoặc phát mà không có lời đọc, hãy xem nhật ký NVDA: với mức nhật ký Debug, mỗi cảnh báo thêm một dòng bắt đầu bằng BT-Batterytics, và âm thanh NVDA không phát được sẽ thêm một dòng về tệp wave. Các tệp:
 
 - `lowBattery.wav`
 - `levelDrop.wav`
@@ -280,13 +336,20 @@ Giọng nói đọc ví dụ “tên thiết bị đã kết nối” hoặc “
 
 ## Giám sát nền
 
-Khi bật cảnh báo pin yếu, theo dõi thời gian kết nối hoặc bất kỳ cảnh báo của thiết bị, tiện ích kiểm tra pin nền mỗi 5 phút. Khi có cảnh báo kết nối/ngắt kết nối, kiểm tra kết nối thường xuyên hơn (mỗi vài giây, xem thiết lập); phần còn lại vẫn mỗi 5 phút.
+Khi bật cảnh báo pin yếu, theo dõi thời gian kết nối, ghi số đọc chi tiết hoặc bất kỳ cảnh báo của thiết bị, tiện ích kiểm tra mức pin nền sau mỗi vài phút (mặc định 5, xem thiết lập). Khi có cảnh báo kết nối/ngắt kết nối, kết nối được kiểm tra thường xuyên hơn (mỗi vài giây, xem thiết lập); phần còn lại vẫn làm theo nhịp chậm hơn.
+
+Lần kiểm tra mỗi vài phút cũng lập danh sách thiết bị của Windows, việc chiếm phần lớn thời gian của một lần quét, và đọc âm lượng. Báo cáo (phím tắt) dùng lại danh sách đó và chỉ đọc lại mức pin và trạng thái kết nối, nên trả lời nhanh. Thiết bị Classic vừa ghép đôi hoặc bị gỡ được nhận ra ngay, nhưng thiết bị Bluetooth LE vừa ghép đôi có thể chưa có trong báo cáo đến lần kiểm tra tiếp. Báo cáo chỉ đọc lại âm lượng khi nó đọc âm lượng (**Hiện âm lượng của thiết bị**); nếu không, dùng âm lượng mà lần kiểm tra gần nhất đã đọc.
 
 ## Dữ liệu và thiết lập
 
-Bản ghi lưu trong `btBatterytics_usage.json` ở thư mục cấu hình người dùng NVDA. Sao chép tệp để sao lưu. Xóa tệp khi NVDA không chạy để bắt đầu lại.
+Toàn bộ dữ liệu nằm trong thư mục `btBatterytics` ở thư mục cấu hình người dùng NVDA:
 
-Lần đầu chạy, BT-Batterytics tiếp nhận dữ liệu tên cũ: sao chép từ `blueToothBatteryReport_usage.json` (giữ nguyên tệp cũ) và lấy thiết lập từ phần cũ. Bản ghi trước thời nhận diện bằng địa chỉ được chuyển sang địa chỉ của thiết bị cùng tên khi thấy lần đầu.
+- `usage.json` — Các bản ghi: chu kỳ của từng thiết bị và ghi chú của chúng, cùng những gì bạn đã chọn cho từng thiết bị (tên, cảnh báo, cách tính thời gian, hộp sạc, thứ tự).
+- `readings` — Số đọc chi tiết, mỗi thiết bị một tệp (xem Số đọc chi tiết). Chỉ có khi bạn đã bật.
+
+Để sao lưu, hãy sao chép thư mục. Để bắt đầu lại, hãy xóa cả thư mục khi NVDA không chạy, không chỉ `usage.json`, vì các tệp số đọc thuộc về những thiết bị trong bản ghi. **Mở thư mục dữ liệu** trong thiết lập sẽ mở thư mục này.
+
+Lần đầu phiên bản 2.0 chạy, tệp bản ghi của phiên bản 1.0 (`btBatterytics_usage.json`, ở thư mục cấu hình NVDA) được chuyển vào thư mục dữ liệu với tên `usage.json`. Lần đầu BT-Batterytics chạy, nó tiếp nhận những gì đã lưu dưới tên cũ: sao chép bản ghi từ `blueToothBatteryReport_usage.json` (giữ nguyên tệp cũ) và lấy thiết lập từ mục thiết lập cũ. Bản ghi từ trước khi nhận diện thiết bị theo địa chỉ sẽ chuyển sang địa chỉ của thiết bị cùng tên khi thấy lần đầu.
 
 ## Ghi công âm thanh
 
@@ -296,6 +359,7 @@ Lần đầu chạy, BT-Batterytics tiếp nhận dữ liệu tên cũ: sao ché
 - `lowBattery.wav` — Hiệu ứng của [Shagor Miah](https://pixabay.com/users/u_31vnwfmzt6-31480456/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=126627) từ [Pixabay](https://pixabay.com/sound-effects/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=126627)
 - `deviceConnected.wav` — Hiệu ứng của [juniorsoundays](https://pixabay.com/users/juniorsoundays-19205462/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=527856) từ [Pixabay](https://pixabay.com/sound-effects/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=527856)
 - `deviceDisconnected.wav` — Hiệu ứng của [juniorsoundays](https://pixabay.com/users/juniorsoundays-19205462/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=527837) từ [Pixabay](https://pixabay.com/sound-effects/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=527837)
+- `chargingCase.wav` — Hiệu ứng của [Vadim](https://pixabay.com/users/vadim_makes_sound-54823268/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=614153) từ [Pixabay](https://pixabay.com/sound-effects/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=614153)
 
 ## Ghi công và giấy phép
 
@@ -308,4 +372,4 @@ BT-Batterytics dựa trên [BlueToothBatteryReport](https://github.com/haitun001
 ## Phiên bản NVDA hỗ trợ
 
 - Tối thiểu: `2025.1.0`
-- Đã thử đến: `2026.3.1`
+- Đã thử đến: `2026.3.2`
